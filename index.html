@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synthetic System — Psytrance</title>
+<meta name="description" content="Synthetic System — duo brasileiro de Psytrance. Junior Leite & Alan Boro. Lançamentos, booking e presskit.">
+<link rel="icon" href="assets/img/logo2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070a; --panel:#0a0f0d; --line:#123528; --trace:#1d5a42;
+  --neon:#39ff88; --neon2:#00e5ff; --hot:#ff2d55; --txt:#d8f5e6; --mute:#6f8f80;
+  --mono:'Share Tech Mono',monospace; --display:'Orbitron',sans-serif; --body:'Rajdhani',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--bg);color:var(--txt);font-family:var(--body);font-size:18px;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::selection{background:var(--neon);color:#000}
+
+/* ===== circuit canvas background ===== */
+#pcb{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+main,header,footer{position:relative;z-index:2}
+
+/* ===== nav ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 4vw;background:linear-gradient(180deg,rgba(5,7,10,.95),rgba(5,7,10,.6));backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line)}
+nav .brand img{height:38px;filter:invert(1) drop-shadow(0 0 6px var(--neon))}
+nav ul{display:flex;gap:28px;list-style:none;font-family:var(--mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+nav ul a{color:var(--mute);transition:.2s;position:relative}
+nav ul a::before{content:'>';color:var(--neon);opacity:0;margin-right:6px;transition:.2s}
+nav ul a:hover{color:var(--neon)}
+nav ul a:hover::before{opacity:1}
+.burger{display:none;background:none;border:1px solid var(--trace);color:var(--neon);font-family:var(--mono);padding:6px 10px;cursor:pointer}
+
+/* ===== hero ===== */
+.hero{min-height:100vh;display:grid;place-items:center;position:relative;overflow:hidden;padding:120px 4vw 80px}
+.hero .photo{position:absolute;inset:0;background:url(assets/img/hero.jpg) center 30%/cover;filter:grayscale(.25) contrast(1.1) brightness(.55)}
+.hero .photo::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,transparent 20%,var(--bg) 85%),linear-gradient(180deg,transparent 60%,var(--bg))}
+.hero-inner{position:relative;text-align:center;max-width:1100px;width:100%}
+.hero .logo{width:min(900px,92vw);margin:0 auto;filter:invert(1) drop-shadow(0 0 14px rgba(57,255,136,.8)) drop-shadow(0 0 40px rgba(57,255,136,.35));
+  animation:boot 2.2s steps(1) both}
+@keyframes boot{0%{opacity:0}8%{opacity:1}12%{opacity:.2}16%{opacity:1}22%{opacity:.4}26%,100%{opacity:1}}
+.tag{font-family:var(--mono);color:var(--neon);letter-spacing:.35em;font-size:clamp(12px,1.6vw,16px);margin-top:28px;text-transform:uppercase}
+.tag .cursor{display:inline-block;width:.6em;height:1em;background:var(--neon);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-cta{margin-top:40px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn{font-family:var(--display);font-size:13px;letter-spacing:.2em;text-transform:uppercase;padding:16px 28px;border:1px solid var(--neon);
+  color:var(--neon);position:relative;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  transition:.25s;background:rgba(57,255,136,.05)}
+.btn:hover{background:var(--neon);color:#000;box-shadow:0 0 30px var(--neon)}
+.btn.alt{border-color:var(--hot);color:var(--hot);background:rgba(255,45,85,.05)}
+.btn.alt:hover{background:var(--hot);color:#000;box-shadow:0 0 30px var(--hot)}
+.hud{position:absolute;font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.1em;line-height:1.8}
+.hud b{color:var(--neon);font-weight:400}
+.hud.tl{top:100px;left:4vw}.hud.br{bottom:40px;right:4vw;text-align:right}
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.3em}
+.scroll-hint::after{content:'';display:block;width:1px;height:40px;background:linear-gradient(var(--neon),transparent);margin:10px auto 0;animation:drip 1.6s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ===== section chrome ===== */
+section{padding:120px 4vw;position:relative}
+.wrap{max-width:1280px;margin:0 auto}
+.sec-head{display:flex;align-items:flex-end;gap:24px;margin-bottom:56px;flex-wrap:wrap}
+.sec-head .idx{font-family:var(--mono);color:var(--neon);font-size:14px;letter-spacing:.2em;border:1px solid var(--trace);padding:6px 10px}
+.sec-head h2{font-family:var(--display);font-weight:900;font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:.04em;text-transform:uppercase}
+.sec-head h2 span{color:transparent;-webkit-text-stroke:1px var(--neon)}
+.sec-head .bus{flex:1;min-width:80px;height:12px;position:relative;margin-bottom:12px}
+.sec-head .bus::before{content:'';position:absolute;left:0;right:14px;top:5px;height:2px;background:linear-gradient(90deg,var(--neon),var(--trace))}
+.sec-head .bus::after{content:'';position:absolute;right:0;top:0;width:12px;height:12px;border:2px solid var(--trace);border-radius:50%}
+
+/* chip frame */
+.chip{position:relative;background:linear-gradient(160deg,#0c1512,#070a09);border:1px solid var(--line);
+  clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.chip::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,var(--neon) 0 0) top left/30px 2px no-repeat,linear-gradient(var(--neon) 0 0) top left/2px 30px no-repeat;opacity:.0;transition:.3s}
+.chip:hover::before{opacity:1}
+
+/* ===== releases ===== */
+.feature{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:40px;margin-bottom:40px}
+.feature .label{font-family:var(--mono);color:var(--hot);font-size:13px;letter-spacing:.3em;margin-bottom:12px}
+.feature h3{font-family:var(--display);font-size:clamp(28px,3.4vw,44px);line-height:1.1;margin-bottom:16px}
+.feature p{color:var(--mute);margin-bottom:24px}
+.feature iframe{width:100%;height:352px;border:0;border-radius:12px}
+.grid-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:22px}
+.rel{padding:18px 18px 14px}
+.rel .meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.15em;margin-bottom:12px}
+.rel .meta b{color:var(--neon);font-weight:400}
+.rel iframe{width:100%;height:152px;border:0;border-radius:12px;background:#111}
+.pins{display:flex;gap:6px;margin-top:12px}
+.pins i{flex:1;height:4px;background:var(--line)}
+.rel:hover .pins i{background:var(--neon);box-shadow:0 0 6px var(--neon)}
+.rel:hover .pins i:nth-child(2n){background:var(--trace);box-shadow:none}
+.more{text-align:center;margin-top:48px}
+
+/* ===== superhero album ===== */
+.album{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center;padding:56px;
+  background:radial-gradient(ellipse at 0% 0%,rgba(255,45,85,.16),transparent 60%),linear-gradient(160deg,#120a0c,#070a09);border-color:#3a1520}
+.album .badge{display:inline-block;font-family:var(--mono);font-size:13px;letter-spacing:.25em;color:#000;background:var(--hot);padding:6px 12px;margin-bottom:22px;
+  box-shadow:0 0 24px rgba(255,45,85,.5)}
+.album-title{font-family:var(--display);font-weight:900;font-size:clamp(52px,8vw,118px);line-height:.95;letter-spacing:.02em;position:relative;
+  color:transparent;-webkit-text-stroke:2px var(--hot);text-shadow:0 0 30px rgba(255,45,85,.35);margin-bottom:22px}
+.album-title::after{content:attr(data-text);position:absolute;left:0;top:0;color:var(--hot);-webkit-text-stroke:0;
+  clip-path:inset(0 100% 0 0);animation:fill 4s ease-in-out infinite alternate}
+@keyframes fill{0%,20%{clip-path:inset(0 100% 0 0)}80%,100%{clip-path:inset(0 0 0 0)}}
+.album p{color:var(--mute);font-size:19px;margin-bottom:26px;max-width:560px}
+.album-meta{display:flex;gap:0;margin-bottom:32px;border:1px solid #3a1520;width:fit-content}
+.album-meta div{padding:12px 20px;border-right:1px solid #3a1520;font-family:var(--mono)}
+.album-meta div:last-child{border:0}
+.album-meta small{display:block;color:var(--mute);font-size:11px;letter-spacing:.2em}
+.album-meta b{font-weight:400;color:var(--txt);letter-spacing:.1em}
+.album-meta b.ok{color:var(--neon)}
+.album iframe{width:100%;height:452px;border:0;border-radius:12px;box-shadow:0 0 60px rgba(255,45,85,.18)}
+
+/* ===== remixes ===== */
+.nitro{display:grid;grid-template-columns:1.35fr 1fr;gap:44px;align-items:center;padding:40px;margin-bottom:40px}
+.clip{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--neon);box-shadow:0 0 40px rgba(57,255,136,.18)}
+.clip video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.clip .snd{position:absolute;right:10px;bottom:10px;font-family:var(--mono);font-size:12px;letter-spacing:.15em;background:rgba(0,0,0,.7);
+  color:var(--neon);border:1px solid var(--neon);padding:8px 12px;cursor:pointer}
+.clip .snd:hover{background:var(--neon);color:#000}
+.clip .rec{position:absolute;left:10px;top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--hot);background:rgba(0,0,0,.6);padding:3px 7px}
+.nitro .label{font-family:var(--mono);color:var(--hot);font-size:13px;letter-spacing:.3em;margin-bottom:12px}
+.nitro h3{font-family:var(--display);font-size:clamp(30px,4vw,54px);line-height:1.05;margin-bottom:18px}
+.nitro h3 span{font-size:.5em;color:var(--neon);letter-spacing:.08em}
+.nitro p{color:var(--mute);margin-bottom:24px;max-width:560px}
+.nitro iframe{width:100%;height:152px;border:0;border-radius:12px}
+
+/* ===== live ===== */
+.live-intro{color:var(--mute);margin:-30px 0 36px;max-width:640px}
+.live-wrap{position:relative}
+.live-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,calc((100% - 66px)/4));gap:22px;
+  overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;scrollbar-color:var(--neon) var(--line);scrollbar-width:thin}
+.live-grid::-webkit-scrollbar{height:6px}
+.live-grid::-webkit-scrollbar-track{background:var(--line)}
+.live-grid::-webkit-scrollbar-thumb{background:var(--neon)}
+.ig{scroll-snap-align:start}
+.live-nav{display:flex;gap:10px;justify-content:flex-end;margin:-20px 0 16px}
+.live-nav button{font-family:var(--mono);background:rgba(57,255,136,.05);border:1px solid var(--neon);color:var(--neon);width:44px;height:36px;cursor:pointer;font-size:16px}
+.live-nav button:hover{background:var(--neon);color:#000}
+.ig{padding:14px}
+.ig .meta{font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.15em;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig .meta b{color:var(--neon);font-weight:400}
+.ig iframe{width:100%;height:560px;border:0;border-radius:8px;background:#fff}
+#live .more{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
+/* ===== the system ===== */
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:60px;align-items:center}
+.about .specs{margin-top:0}
+.about .txt p{margin-bottom:18px;font-size:20px}
+.about .txt p strong{color:var(--neon);font-weight:600}
+.specs{margin-top:30px;font-family:var(--mono);font-size:14px;border:1px solid var(--line)}
+.specs div{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.specs div:last-child{border:0}
+.specs span:first-child{color:var(--mute)}
+.specs span:last-child{color:var(--neon)}
+.about .pic{position:relative}
+.about .pic img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(.2) contrast(1.05)}
+.about .pic .frame{position:absolute;inset:-14px;border:1px solid var(--trace);pointer-events:none}
+.about .pic .frame::before,.about .pic .frame::after{content:'';position:absolute;width:10px;height:10px;background:var(--neon);box-shadow:0 0 10px var(--neon)}
+.about .pic .frame::before{top:-5px;left:-5px}.about .pic .frame::after{bottom:-5px;right:-5px}
+
+.cores{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:100px}
+.core{overflow:hidden}
+.core .img{position:relative;aspect-ratio:4/5;overflow:hidden}
+.core .img img{width:100%;height:100%;object-fit:cover;transition:transform .8s,filter .5s;filter:grayscale(.6) brightness(.8)}
+.core:hover .img img{transform:scale(1.05);filter:grayscale(0) brightness(1)}
+.core .img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,7,10,.95))}
+.core .cap{position:absolute;left:24px;bottom:22px;z-index:2}
+.core .cap small{font-family:var(--mono);color:var(--neon);letter-spacing:.3em;font-size:12px}
+.core .cap h3{font-family:var(--display);font-size:clamp(28px,3.5vw,46px);line-height:1}
+
+/* ===== gallery ===== */
+.gallery{columns:4 260px;column-gap:10px}
+.gallery figure{position:relative;overflow:hidden;cursor:zoom-in;border:1px solid var(--line);margin-bottom:10px;break-inside:avoid}
+.gallery img{width:100%;height:auto;display:block;transition:transform .7s,filter .4s;filter:saturate(.85)}
+.gallery figure:hover img{transform:scale(1.06);filter:saturate(1.15)}
+.gallery figure::after{content:attr(data-id);position:absolute;top:8px;left:10px;font-family:var(--mono);font-size:11px;color:var(--neon);
+  background:rgba(0,0,0,.6);padding:2px 6px;letter-spacing:.15em}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:none;place-items:center;padding:4vw;cursor:zoom-out}
+.lightbox.on{display:grid}
+.lightbox img{max-height:90vh;border:1px solid var(--neon);box-shadow:0 0 40px rgba(57,255,136,.3)}
+
+/* ===== stats ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.stat{padding:30px 24px;text-align:left}
+.stat .n{font-family:var(--display);font-size:clamp(36px,4vw,56px);font-weight:900;color:var(--neon);text-shadow:0 0 18px rgba(57,255,136,.5)}
+.stat .l{font-family:var(--mono);color:var(--mute);font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+
+/* ===== booking ===== */
+.booking{text-align:center;padding:80px 30px}
+.booking h3{font-family:var(--display);font-size:clamp(30px,5vw,68px);line-height:1.05;margin-bottom:18px}
+.booking h3 em{font-style:normal;color:var(--hot);text-shadow:0 0 20px rgba(255,45,85,.5)}
+.booking p{color:var(--mute);max-width:620px;margin:0 auto 36px}
+.socials{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.socials a{font-family:var(--mono);font-size:13px;letter-spacing:.2em;padding:10px 16px;border:1px solid var(--line);color:var(--mute);transition:.2s}
+.socials a:hover{color:var(--neon);border-color:var(--neon)}
+
+footer{padding:40px 4vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;
+  font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.15em}
+footer img{height:30px;filter:invert(1);opacity:.7}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s}
+.rv.in{opacity:1;transform:none}
+
+/* glitch on headings */
+.glitch{position:relative}
+.glitch:hover{animation:gl .35s steps(2) 2}
+@keyframes gl{0%{text-shadow:2px 0 var(--hot),-2px 0 var(--neon2)}50%{text-shadow:-3px 0 var(--hot),3px 0 var(--neon2);transform:translateX(2px)}100%{text-shadow:none;transform:none}}
+
+@media(max-width:960px){
+  nav ul{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:rgba(5,7,10,.98);border-bottom:1px solid var(--line)}
+  nav ul.open{display:flex}
+  nav ul li a{display:block;padding:16px 4vw;border-top:1px solid var(--line)}
+  .burger{display:block}
+  .feature,.about,.cores,.album,.nitro{grid-template-columns:1fr}
+  .album{padding:30px 22px}.nitro{padding:24px}
+  .stats{grid-template-columns:1fr 1fr}
+  .gallery{columns:2;column-gap:8px}
+  .gallery figure{margin-bottom:8px}
+  .grid-rel{grid-template-columns:1fr}
+  .hud{display:none}
+  .btn{white-space:normal;text-align:center;max-width:100%}
+  .album-meta{width:100%}.album-meta div{padding:10px 10px;flex:1;min-width:0}
+  .album,.nitro,.feature,.about{grid-template-columns:minmax(0,1fr)}
+  .album-title{font-size:10vw;-webkit-text-stroke-width:1.5px}
+  section{padding:90px 5vw}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="pcb"></canvas>
+<div class="scan"></div>
+
+<nav>
+  <a href="#top" class="brand"><img src="assets/img/logo2.png" alt="Synthetic System"></a>
+  <button class="burger" aria-label="Menu">[ MENU ]</button>
+  <ul>
+    <li><a href="#releases">Releases</a></li>
+    <li><a href="#superhero">Superhero</a></li>
+    <li><a href="#remixes">Remixes</a></li>
+    <li><a href="#system">The System</a></li>
+    <li><a href="#live">Live</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#booking">Booking</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <div class="photo"></div>
+  <div class="hud tl">SYS.STATUS <b>ONLINE</b><br>GENRE <b>PSYTRANCE</b><br>BPM <b>145</b><br>ORIGIN <b>BR</b></div>
+  <div class="hud br">CORE_01 <b>JUNIOR</b><br>CORE_02 <b>ALAN</b><br>LABELS <b>X7M · SYNK87</b></div>
+  <div class="hero-inner">
+    <img class="logo" src="assets/img/logo.png" alt="Synthetic System">
+    <p class="tag"><span id="typed"></span><span class="cursor"></span></p>
+    <div class="hero-cta">
+      <a class="btn" href="#releases">▶ Ouça os lançamentos</a>
+      <a class="btn alt" href="#booking">Booking</a>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</header>
+
+<main>
+<!-- ============ RELEASES ============ -->
+<section id="releases">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="idx">0x01</span><h2 class="glitch">Latest <span>Releases</span></h2><div class="bus"></div></div>
+
+    <div class="feature chip rv">
+      <div>
+        <div class="label">// NEW RELEASE · 2026</div>
+        <h3 class="glitch">Ayahuasca Experience<br>(Remix)</h3>
+        <p>O lançamento mais recente do Synthetic System. Psytrance psicodélico, timbres sintéticos e groove de pista — direto do laboratório para o dancefloor.</p>
+        <a class="btn" href="https://open.spotify.com/album/4nCXPbzRCLC9Yr7bJCsEeM" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
+      </div>
+      <iframe src="https://open.spotify.com/embed/album/4nCXPbzRCLC9Yr7bJCsEeM?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Ayahuasca Experience (Remix)"></iframe>
+    </div>
+
+    <div class="grid-rel" id="relGrid"></div>
+
+    <div class="more rv">
+      <a class="btn" href="https://open.spotify.com/artist/1uMxSMZa6qjrIoB3Lu3QYT" target="_blank" rel="noopener">Discografia completa no Spotify ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUPERHERO (album) ============ -->
+<section id="superhero">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="idx">0x02</span><h2 class="glitch">Debut <span>Album</span></h2><div class="bus"></div></div>
+    <div class="album chip rv">
+      <div class="album-txt">
+        <div class="badge">◆ PRIMEIRO ÁLBUM DA CARREIRA</div>
+        <h3 class="album-title" data-text="SUPERHERO">SUPERHERO</h3>
+        <p>O primeiro álbum do Synthetic System: um sistema completo de psytrance, com faixa atrás de faixa de energia de pista, timbres tecnológicos e a identidade do duo do começo ao fim.</p>
+        <div class="album-meta">
+          <div><small>TYPE</small><b>LP / ÁLBUM</b></div>
+          <div><small>YEAR</small><b>2025</b></div>
+          <div><small>STATUS</small><b class="ok">● ONLINE</b></div>
+        </div>
+        <a class="btn alt" href="https://open.spotify.com/album/3fkvVr1AhFR85G0NvtYq0u" target="_blank" rel="noopener">Ouvir o álbum no Spotify ↗</a>
+      </div>
+      <iframe src="https://open.spotify.com/embed/album/3fkvVr1AhFR85G0NvtYq0u?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="SUPERHERO"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REMIXES ============ -->
+<section id="remixes">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="idx">0x03</span><h2 class="glitch">Re<span>mixes</span></h2><div class="bus"></div></div>
+
+    <div class="nitro chip rv">
+      <div class="clip">
+        <video id="nitroVid" src="assets/video/nitrobong.mp4" poster="assets/video/nitrobong-poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+        <button class="snd" id="nitroSnd" aria-label="Ativar som">🔇 SOM</button>
+        <span class="rec">● REC // NITRO_BONG.MP4</span>
+      </div>
+      <div class="nitro-txt">
+        <div class="label">// REMIX EM DESTAQUE</div>
+        <h3 class="glitch">Nitro Bong<br><span>(Synthetic System Remix)</span></h3>
+        <p>Nossa versão para Nitro Bong, presença garantida nos sets. Assista ao mini clipe e ouça a versão completa no Spotify.</p>
+        <iframe src="https://open.spotify.com/embed/track/2DHHypYR4AR0UvtYzUSU33?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Nitro Bong - Synthetic System Remix"></iframe>
+      </div>
+    </div>
+
+    <div class="grid-rel" id="remixGrid"></div>
+  </div>
+</section>
+
+<!-- ============ THE SYSTEM ============ -->
+<section id="system">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="idx">0x04</span><h2 class="glitch">The <span>System</span></h2><div class="bus"></div></div>
+
+    <div class="about">
+      <div class="txt rv">
+        <p><strong>Synthetic System</strong> é sinônimo de explosão. Duo brasileiro de <strong>Psytrance</strong>, tem um som agressivo e melódico que não deixa confundir sua forte identidade: o verdadeiro psytrance, com um toque especial de progressividade.</p>
+        <p>As mentes por trás do sistema são <strong>Junior Leite</strong> e <strong>Alan Boro</strong>, amigos com um ideal em comum: o psytrance.</p>
+        <p>Com apresentações sempre contagiantes, o duo cativa o público por onde passa e vem ganhando cada vez mais espaço no cenário nacional, com lançamentos por selos como <strong>X7M Records</strong>, <strong>Synk87</strong>, entre outros.</p>
+      </div>
+      <div class="rv">
+        <div class="specs">
+          <div><span>MODEL</span><span>SYNTHETIC_SYSTEM</span></div>
+          <div><span>ARCHITECTURE</span><span>DUAL CORE // JUNIOR + ALAN</span></div>
+          <div><span>OUTPUT</span><span>PSYTRANCE</span></div>
+          <div><span>FIRMWARE</span><span>X7M RECORDS · SYNK87</span></div>
+          <div><span>LOCATION</span><span>BRASIL 🇧🇷</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cores">
+      <div class="core chip rv">
+        <div class="img"><img src="assets/img/junior.jpg" alt="Junior" loading="lazy">
+          <div class="cap"><small>CORE_01</small><h3>JUNIOR</h3></div></div>
+      </div>
+      <div class="core chip rv">
+        <div class="img"><img src="assets/img/boro.jpg" alt="Alan" loading="lazy">
+          <div class="cap"><small>CORE_02</small><h3>ALAN</h3></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section style="padding-top:0">
+  <div class="wrap stats">
+    <div class="stat chip rv"><div class="n" data-count="15">0</div><div class="l">mil seguidores</div></div>
+    <div class="stat chip rv"><div class="n" data-count="30" data-suffix="+">0</div><div class="l">faixas lançadas</div></div>
+    <div class="stat chip rv"><div class="n" data-count="2012" data-plain="1">0</div><div class="l">online desde</div></div>
+    <div class="stat chip rv"><div class="n" data-count="145">0</div><div class="l">BPM</div></div>
+  </div>
+</section>
+
+<!-- ============ LIVE ============ -->
+<section id="live">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="idx">0x05</span><h2 class="glitch">Live <span>Sessions</span></h2><div class="bus"></div></div>
+    <p class="live-intro rv">O sistema rodando ao vivo: registros das pistas, festivais e raves direto do nosso Instagram.</p>
+    <div class="live-nav rv"><button id="livePrev" aria-label="Anterior">◀</button><button id="liveNext" aria-label="Próximo">▶</button></div>
+    <div class="live-grid" id="liveGrid">
+      <div class="ig chip rv"><div class="meta"><span>LIVE_01 // <b>BUENOS AIRES · ARG</b></span></div>
+        <iframe src="https://www.instagram.com/p/DTc-OP2ABSG/embed/" loading="lazy" allowtransparency="true" title="Buenos Aires"></iframe></div>
+      <div class="ig chip rv"><div class="meta"><span>LIVE_02 // <b>FLORES BELA · FOZ</b></span></div>
+        <iframe src="https://www.instagram.com/p/DQXf0ODkpPk/embed/" loading="lazy" allowtransparency="true" title="Flores Bela, Foz do Iguaçu"></iframe></div>
+      <div class="ig chip rv"><div class="meta"><span>LIVE_03 // <b>PROGRESSIVE · CWB</b></span></div>
+        <iframe src="https://www.instagram.com/p/DDuHqdkO4GB/embed/" loading="lazy" allowtransparency="true" title="Progressive no Park Art, Curitiba"></iframe></div>
+      <div class="ig chip rv"><div class="meta"><span>LIVE_04 // <b>ARENA ÉPICO</b></span></div>
+        <iframe src="https://www.instagram.com/reel/DWWjeRljdtI/embed/" loading="lazy" allowtransparency="true" title="Carnaval na Arena Épico"></iframe></div>
+    </div>
+    <div class="more rv"><a class="btn" href="https://www.instagram.com/syntheticsystem/" target="_blank" rel="noopener">Mais no Instagram ↗</a>
+      <a class="btn alt" href="https://www.youtube.com/@SyntheticSystemlive" target="_blank" rel="noopener">Canal do YouTube ↗</a></div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="idx">0x06</span><h2 class="glitch">Visual <span>Data</span></h2><div class="bus"></div></div>
+    <div class="gallery rv" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- ============ BOOKING ============ -->
+<section id="booking">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="idx">0x07</span><h2 class="glitch">Booking <span>&amp; Contato</span></h2><div class="bus"></div></div>
+    <div class="booking chip rv">
+      <h3>Conecte o <em>sistema</em><br>na sua pista.</h3>
+      <p>Festivais, festas e eventos — fale com a gente para datas, rider técnico e presskit completo.</p>
+      <div class="hero-cta">
+        <a class="btn alt" href="https://wa.me/5518981020290" target="_blank" rel="noopener">Bookings · WhatsApp ↗</a>
+      </div>
+      <div class="socials">
+        <a href="https://open.spotify.com/artist/1uMxSMZa6qjrIoB3Lu3QYT" target="_blank" rel="noopener">SPOTIFY</a>
+        <a href="https://www.instagram.com/syntheticsystem/" target="_blank" rel="noopener">INSTAGRAM</a>
+        <a href="https://soundcloud.com/syntheticsystem" target="_blank" rel="noopener">SOUNDCLOUD</a>
+        <a href="https://www.youtube.com/@SyntheticSystemlive" target="_blank" rel="noopener">YOUTUBE</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <img src="assets/img/logo2.png" alt="Synthetic System">
+  <span>© 2026 SYNTHETIC SYSTEM // ALL CIRCUITS RESERVED</span>
+  <span>X7M RECORDS · SYNK87</span>
+</footer>
+
+<div class="lightbox" id="lb"><img alt=""></div>
+
+<script>
+/* ---------- releases (mais recentes primeiro) ---------- */
+const releases = [
+  {id:'6QdPdf9AwaRNf5oADOMqHP', t:'Celestial',       y:'2026', type:'SINGLE'},
+  {id:'0VLLqw2WsKndGJk2iXeok1', t:'Jumping Robots',  y:'2026', type:'SINGLE'},
+  {id:'5Pkr7WcO3WvFd3M6aaK6Pf', t:'Neon Bird',       y:'2025', type:'SINGLE'},
+  {id:'5eLVw7ZQNHldFkcmkUqPjF', t:'Wild Child',      y:'2025', type:'SINGLE'},
+  {id:'5kypiTppUWZ5mh5DdRptmx', t:'Monster, Pt. 2',  y:'2025', type:'SINGLE'},
+  {id:'1uLUENzv44Pg5mKIP24GNO', t:'CHAOS',           y:'2025', type:'SINGLE'},
+  {id:'1BV6yrOc8MPIWdLQHJjXTY', t:'Underground Jackpot', y:'2025', type:'SINGLE'},
+];
+document.getElementById('relGrid').innerHTML = releases.map((r,i)=>`
+  <div class="rel chip rv">
+    <div class="meta"><span>TRK_${String(i+2).padStart(2,'0')} // <b>${r.type}</b></span><span>${r.y}</span></div>
+    <iframe src="https://open.spotify.com/embed/album/${r.id}?utm_source=generator&theme=0" loading="lazy"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${r.t}"></iframe>
+    <div class="pins">${'<i></i>'.repeat(12)}</div>
+  </div>`).join('');
+
+/* ---------- remixes ---------- */
+const remixes = [
+  {id:'1lpBOjwhLrPT1KgciRWhtU', t:'Techmology - Akasha (BR) & Synthetic System Remix'},
+  {id:'0e1N6PdhV0oScZ9alFdnkI', t:'Euphoria - Synthetic System & Waveform Remix'},
+  {id:'2TtepRdOD4MaCdP6Nlq97P', t:'Illegal Law - Synthetic System Remix'},
+];
+document.getElementById('remixGrid').innerHTML = remixes.map((r,i)=>`
+  <div class="rel chip rv">
+    <div class="meta"><span>RMX_${String(i+2).padStart(2,'0')} // <b>REMIX</b></span><span>SPOTIFY</span></div>
+    <iframe src="https://open.spotify.com/embed/track/${r.id}?utm_source=generator&theme=0" loading="lazy"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${r.t}"></iframe>
+    <div class="pins">${'<i></i>'.repeat(12)}</div>
+  </div>`).join('');
+
+/* ---------- nitro bong clip: som on/off ---------- */
+const nv=document.getElementById('nitroVid'), ns=document.getElementById('nitroSnd');
+ns.onclick=()=>{nv.muted=!nv.muted; if(!nv.muted)nv.play(); ns.textContent=nv.muted?'🔇 SOM':'🔊 SOM'};
+
+/* ---------- live carousel ---------- */
+const lg=document.getElementById('liveGrid');
+const step=()=>lg.querySelector('.ig').offsetWidth+22;
+document.getElementById('livePrev').onclick=()=>lg.scrollBy({left:-step(),behavior:'smooth'});
+document.getElementById('liveNext').onclick=()=>lg.scrollBy({left:step(),behavior:'smooth'});
+const liveNav=()=>document.querySelector('.live-nav').style.visibility=lg.scrollWidth>lg.clientWidth+4?'visible':'hidden';
+addEventListener('resize',liveNav); liveNav();
+
+/* ---------- typed tagline ---------- */
+const phrases=['PSYTRANCE // BRASIL','DUAL CORE: JUNIOR + ALAN','SYSTEM ONLINE · 145 BPM'];
+let pi=0,ci=0,del=false; const tEl=document.getElementById('typed');
+(function type(){const p=phrases[pi]; tEl.textContent=p.slice(0,ci);
+  if(!del&&ci<p.length){ci++;setTimeout(type,60)} else if(!del){del=true;setTimeout(type,1800)}
+  else if(ci>0){ci--;setTimeout(type,25)} else {del=false;pi=(pi+1)%phrases.length;setTimeout(type,300)}})();
+
+/* ---------- reveal + counters ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
+  e.target.querySelectorAll('[data-count]').forEach(n=>{const end=+n.dataset.count,suf=n.dataset.suffix||'',plain=n.dataset.plain;
+    const start=plain?end-8:0;let s=null;const step=ts=>{if(!s)s=ts;const k=Math.min((ts-s)/1400,1);
+      n.textContent=Math.round(start+(end-start)*(1-Math.pow(1-k,3)))+suf; if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  io.unobserve(e.target)}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* ---------- nav mobile ---------- */
+const ul=document.querySelector('nav ul');
+document.querySelector('.burger').onclick=()=>ul.classList.toggle('open');
+ul.querySelectorAll('a').forEach(a=>a.onclick=()=>ul.classList.remove('open'));
+
+/* ---------- gallery (palco + presskit) ---------- */
+const photos=['live-04','live-07','live-03','live-08','live-05','live-01','live-10','live-06','live-11','live-09','live-02',
+  'duo-green','duo-back','duo-fisheye','duo-red','duo-grey','duo-fisheye2','duo-x2'];
+document.getElementById('galleryGrid').innerHTML=photos.map((p,i)=>
+  `<figure data-id="IMG_${String(i+1).padStart(3,'0')}"><img src="assets/img/${p}.jpg" alt="Synthetic System${p.startsWith('live')?' ao vivo':''}" loading="lazy"></figure>`).join('');
+
+/* ---------- lightbox ---------- */
+const lb=document.getElementById('lb');
+document.querySelectorAll('.gallery figure').forEach(f=>f.onclick=()=>{lb.querySelector('img').src=f.querySelector('img').src;lb.classList.add('on')});
+lb.onclick=()=>lb.classList.remove('on');
+
+/* ---------- PCB canvas: traces + signal pulses ---------- */
+const cv=document.getElementById('pcb'),cx=cv.getContext('2d');
+let W,H,traces=[],pulses=[];const G=28;
+function build(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cx.setTransform(1,0,0,1,0,0);
+  const g=G*devicePixelRatio;traces=[];const n=Math.round((W*H)/(g*g*14));
+  for(let i=0;i<n;i++){let x=Math.round(Math.random()*W/g)*g,y=Math.round(Math.random()*H/g)*g;const pts=[[x,y]];
+    let dir=Math.floor(Math.random()*4);const segs=2+Math.floor(Math.random()*4);
+    for(let s=0;s<segs;s++){const len=(1+Math.floor(Math.random()*5))*g;
+      const d=[[1,0],[0,1],[-1,0],[0,-1]][dir];
+      // 45° jog sometimes, like real PCB routing
+      if(Math.random()<.4){x+=(d[0]+d[1]*(Math.random()<.5?1:-1))*g*0.0+ (d[0]?d[0]*g:g*(Math.random()<.5?1:-1));y+=(d[1]?d[1]*g:g*(Math.random()<.5?1:-1));pts.push([x,y])}
+      x+=d[0]*len;y+=d[1]*len;pts.push([x,y]);dir=(dir+(Math.random()<.5?1:3))%4}
+    let L=0;for(let k=1;k<pts.length;k++)L+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+    traces.push({pts,L})}
+  drawStatic()}
+let staticImg;
+function drawStatic(){cx.clearRect(0,0,W,H);const r=3*devicePixelRatio;
+  cx.lineWidth=1.4*devicePixelRatio;cx.strokeStyle='#0f3324';cx.fillStyle='#05070a';
+  traces.forEach(t=>{cx.beginPath();t.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()});
+  traces.forEach(t=>{[t.pts[0],t.pts[t.pts.length-1]].forEach(p=>{cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.stroke()})});
+  staticImg=cx.getImageData(0,0,W,H)}
+function at(t,d){for(let k=1;k<t.pts.length;k++){const a=t.pts[k-1],b=t.pts[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(d<=l){const f=d/l;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}d-=l}return t.pts[t.pts.length-1]}
+function tick(){cx.putImageData(staticImg,0,0);
+  if(pulses.length<26&&Math.random()<.25)pulses.push({t:traces[Math.floor(Math.random()*traces.length)],d:0,
+    v:(2+Math.random()*3)*devicePixelRatio,c:Math.random()<.85?'57,255,136':'255,45,85'});
+  pulses=pulses.filter(p=>p.d<p.t.L);
+  pulses.forEach(p=>{p.d+=p.v;for(let k=0;k<10;k++){const q=at(p.t,Math.max(0,p.d-k*4*devicePixelRatio));
+    cx.fillStyle=`rgba(${p.c},${(1-k/10)*.9})`;cx.beginPath();cx.arc(q[0],q[1],(2.2-k*.15)*devicePixelRatio,0,7);cx.fill()}});
+  requestAnimationFrame(tick)}
+addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(build,200)});
+build();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tick();
+</script>
+</body>
+</html>
