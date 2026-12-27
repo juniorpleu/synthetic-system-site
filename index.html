@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
 <style>
 :root{
   --bg:#05070a; --panel:#0a0f0d; --line:#123528; --trace:#1d5a42;
@@ -74,7 +75,7 @@ nav ul a:hover::before{opacity:1}
 .btn.alt:hover{background:var(--hot);color:#000;box-shadow:0 0 30px var(--hot)}
 .hud{position:absolute;font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.1em;line-height:1.8}
 .hud b{color:var(--neon);font-weight:400}
-.hud.tl{top:100px;left:4vw}.hud.br{bottom:40px;right:4vw;text-align:right}
+.hud.tl{top:100px;left:4vw}.hud.tr{top:100px;right:4vw;text-align:right}
 .scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.3em}
 .scroll-hint::after{content:'';display:block;width:1px;height:40px;background:linear-gradient(var(--neon),transparent);margin:10px auto 0;animation:drip 1.6s infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
@@ -290,6 +291,302 @@ footer img{height:30px;filter:invert(1);opacity:.7}
   section{padding:90px 5vw}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+/* ======================================================================
+   SIGNAL: camada nova por cima da identidade do Synthetic System
+   ====================================================================== */
+:root{--sc-canvas:#05070a;--sc-surface:#0a0f0d;--sc-ink:#d8f5e6;--sc-ink-soft:#8fb09f;--sc-accent:#39ff88;--sc-accent-ink:#04110a;
+  --sc-font-display:'Orbitron',sans-serif;--sc-font-text:'Rajdhani',sans-serif;--sc-font-mono:'Share Tech Mono',monospace;--mute:#86a596;--ease:cubic-bezier(.23,1,.32,1)}
+html{overflow-x:clip}
+body{overflow-x:clip;letter-spacing:0;font-weight:500}
+#page{position:relative;z-index:2}
+main,header,footer{position:relative;z-index:2}
+section{padding:150px max(6vw,64px)}
+section.act{padding:0}
+.wrap{max-width:1320px}
+p{text-wrap:pretty}h2,h3{text-wrap:balance}
+.btn{font-weight:700;letter-spacing:.12em}
+.btn:active{transform:translateY(1px)}
+nav ul a.on{color:var(--neon)}nav ul a.on::before{opacity:1}
+
+/* o sinal */
+#sig{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:visible}
+#sig path{fill:none;stroke-linejoin:round}
+#sig .base{stroke:#14402d;stroke-width:2}
+#sig .halo{stroke:var(--neon);stroke-width:9;opacity:.13}
+#sig .lit{stroke:var(--neon);stroke-width:2.5}
+#sig .tail{stroke:#e9fff2;stroke-width:3.5;stroke-linecap:round}
+#sig .br{stroke:#14402d;stroke-width:2;transition:stroke .35s}
+#sig .nd{fill:var(--bg);stroke:#1d5a42;stroke-width:2;transition:stroke .35s,fill .35s}
+#sig .on .br{stroke:var(--neon)}#sig .on .nd{stroke:var(--neon);fill:var(--neon)}
+#sig .head{fill:#fff}#sig .head2{fill:var(--neon);opacity:.28}
+
+/* cabecalhos acendem quando o sinal chega */
+.sec-head{margin-bottom:64px;position:relative}
+.sec-head .idx{color:var(--mute);background:var(--bg);transition:color .3s,background .3s,border-color .3s}
+.sec-head h2{font-size:clamp(38px,6vw,88px);letter-spacing:.01em}
+.sec-head h2 span{-webkit-text-stroke:1.5px #2b7a58;transition:-webkit-text-stroke-color .5s}
+.sec-head .bus::before{background:var(--trace);opacity:.6}
+.sec-head .bus i{position:absolute;left:0;right:14px;top:5px;height:2px;background:var(--neon);transform:scaleX(0);transform-origin:0 50%;transition:transform .9s var(--ease)}
+.sec-head.fr .bus i{transform-origin:100% 50%}
+.sec-head.lit .idx{color:#04110a;background:var(--neon);border-color:var(--neon)}
+.sec-head.lit h2 span{-webkit-text-stroke-color:var(--neon)}
+.sec-head.lit .bus i{transform:none}
+.sec-head.lit .bus::after{border-color:var(--neon);background:var(--neon)}
+
+/* ===== entrada em camadas ===== */
+.hero{min-height:0;display:block;padding:0;overflow:visible}
+.hero .sc-stage{overflow:clip;background:var(--bg)}
+.hero .ly{position:absolute;will-change:transform,opacity}
+.h-pcb{inset:-6%;width:112%;height:112%;max-width:none}
+.h-pcb .t{stroke:#174b35;stroke-width:2;fill:none}
+.h-pcb .s{stroke:var(--neon);stroke-width:3;fill:none}
+.h-pcb circle{fill:var(--bg);stroke:#1d5a42;stroke-width:2}
+.h-glow{left:50%;top:52%;width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;background:radial-gradient(circle,rgba(57,255,136,.42) 0,rgba(34,190,95,.2) 24%,transparent 52%)}
+.h-flood{inset:-2%;opacity:0;background:radial-gradient(circle at 56% 44%,#d6ffb9 0,#8dff6d 24%,#39ec5c 50%,#0d8f3a 82%,#07642a 100%)}
+.h-logo{left:50%;top:11.5svh;width:min(1120px,74vw,118svh);transform-origin:50% 60%}
+.h-logo h1{margin:0;position:relative;line-height:0}
+.h-logo img{width:100%;max-width:none}
+.h-logo .neon{filter:invert(1) drop-shadow(0 0 10px rgba(57,255,136,.9)) drop-shadow(0 0 36px rgba(57,255,136,.4));animation:boot 1.6s steps(1) both}
+.h-logo .ink{position:absolute;inset:0;opacity:0;filter:brightness(0)}
+.h-duo{left:50%;bottom:-1px;width:min(1230px,108svh);aspect-ratio:3/2;transform-origin:50% 100%}
+.h-duo img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.h-front{inset:-4%;width:108%;height:108%;max-width:none}
+.h-front .k{fill:none;stroke:#020403;stroke-width:26;stroke-linejoin:round}
+.h-front .e{fill:none;stroke:var(--neon);stroke-width:3;stroke-linejoin:round;opacity:.75}
+.h-front circle{fill:#020403;stroke:var(--neon);stroke-width:4}
+.h-flash{inset:0;background:#eafff0;opacity:0;pointer-events:none}
+.h-floor{left:0;right:0;bottom:0;height:46%;background:linear-gradient(0deg,var(--bg) 4%,rgba(5,7,10,.86) 26%,rgba(5,7,10,.35) 62%,transparent)}
+.h-copy{left:0;right:0;bottom:clamp(28px,6svh,64px);text-align:center;padding:0 5vw}
+.h-copy .tag{margin:0;min-height:1.6em}
+.h-copy .hero-cta{margin-top:20px}
+.h-copy .btn{background:rgba(4,17,10,.82)}
+.h-copy .btn.alt{background:rgba(20,4,8,.82);color:#ff6d88}
+.h-copy .btn:hover{background:var(--neon);color:#000}.h-copy .btn.alt:hover{background:var(--hot);color:#000}
+.hero .hud{z-index:4;color:#a5c4b4}
+
+/* ===== lancamentos ===== */
+.rel-split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,84px);align-items:start}
+.rel-now{position:sticky;top:104px}
+.rel-now .label{font-family:var(--mono);color:#ff5c79;font-size:14px;letter-spacing:.16em;margin-bottom:14px}
+.rel-now h3{font-family:var(--display);font-weight:900;font-size:clamp(30px,3.5vw,54px);line-height:1.06;margin-bottom:18px}
+.rel-now p{color:var(--mute);margin-bottom:24px;font-size:20px}
+.rel-now iframe{width:100%;height:352px;border:0;border-radius:12px;margin-bottom:24px}
+.rel-list{display:grid;gap:18px}
+.rel-list .rel:nth-child(even){margin-left:clamp(0px,4vw,64px)}
+.rel-list .rel:nth-child(odd){margin-right:clamp(0px,4vw,64px)}
+.rel-list .rel.rv{transform:translateX(60px)}.rel-list .rel.rv:nth-child(odd){transform:translateX(-30px)}
+.rel-list .rel.rv.in{transform:none}
+
+/* ===== superhero ===== */
+.sh .sc-stage{display:grid;place-items:center;background:radial-gradient(ellipse 80% 60% at 50% 55%,rgba(255,45,85,calc(.08 + var(--k,0)*.42)),transparent 72%),var(--bg)}
+.sh-top{position:absolute;left:max(6vw,64px);right:max(6vw,64px);top:120px}
+.sh-title{position:relative;font-family:var(--display);font-weight:900;font-size:13.2vw;line-height:1;white-space:nowrap;color:transparent;-webkit-text-stroke:2px var(--hot);transform:scale(calc(.8 + var(--k,0)*.2))}
+.sh-title b{position:absolute;inset:0;font-weight:900;color:var(--hot);-webkit-text-stroke:0;clip-path:inset(-10% calc(100% - var(--k,0)*100%) -10% 0)}
+.sh-title i{position:absolute;top:-22%;bottom:-22%;width:4px;left:0;background:#fff;box-shadow:0 0 26px 6px var(--hot);transform:translateX(calc(var(--k,0)*var(--w,90vw)));opacity:calc(1 - var(--k1,0))}
+.sh-cap{position:absolute;bottom:13svh;font-family:var(--mono);letter-spacing:.16em;color:#000;background:var(--hot);padding:10px 18px;font-size:clamp(13px,1.2vw,17px);opacity:var(--k1,0);transform:translateY(calc((1 - var(--k1,0))*24px))}
+#album{padding-top:60px}
+.album{padding:0;background:none;border:0;clip-path:none;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(36px,6vw,96px)}
+.album::before{display:none}
+.album p{font-size:clamp(20px,1.7vw,26px);line-height:1.45;color:#e3c9cf}
+.album-meta small{font-size:13px;color:#b98a95}
+
+/* ===== remixes ===== */
+.nitro{display:block;padding:0;position:relative;background:none;border:0;clip-path:none;margin-bottom:56px}
+.nitro::before{display:none}
+.nitro .clip{width:100%;aspect-ratio:21/10;border-color:var(--trace);clip-path:inset(0 calc((1 - var(--w1,1))*46%) 0 calc((1 - var(--w1,1))*46%))}
+.nitro-txt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end;margin-top:-90px;position:relative;padding:0 clamp(16px,4vw,64px)}
+.nitro h3{font-weight:900;font-size:clamp(38px,6.6vw,104px);line-height:.95;margin-bottom:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.nitro h3 span{display:block;font-size:.26em;letter-spacing:.04em;margin-top:16px}
+.nitro .side{padding-top:112px}
+.clip .rec{font-size:13px}
+#remixGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#remixGrid .rel:nth-child(2){margin-top:46px}#remixGrid .rel:nth-child(3){margin-top:92px}
+
+/* ===== the system ===== */
+.about{display:block}
+.about .txt p{font-size:clamp(24px,2.75vw,42px);line-height:1.32;margin-bottom:.9em;max-width:26em;font-weight:500}
+.about .txt .w{opacity:.2;transition:opacity .25s}.about .txt .w.on{opacity:1}
+.about .specs{display:grid;grid-template-columns:repeat(5,auto);margin-top:56px;border-width:1px 0}
+.about .specs div{display:block;padding:18px 18px 18px 0;border:0}
+.about .specs span{display:block;font-size:14px}
+.cores{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,90px);margin-top:130px;align-items:start}
+.core{position:relative;overflow:visible;background:none;border:0;clip-path:none}
+.core::before{display:none}
+.core:nth-child(2){margin-top:190px}
+.core .img{clip-path:polygon(34px 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%,0 34px)}
+.core .img img{height:116%;max-width:none;margin-top:calc(var(--y,0)*-16%);filter:grayscale(.35) brightness(.9)}
+.core .cap{left:auto;right:-10px;bottom:34px;text-align:right}
+.core:nth-child(1) .cap{right:auto;left:-14px;text-align:left}
+.core .cap small{font-size:14px;letter-spacing:.16em;background:var(--bg);padding:4px 8px}
+.core .cap h3{font-weight:900;font-size:clamp(46px,8vw,128px);line-height:.95;text-shadow:0 6px 40px rgba(0,0,0,.75)}
+.stats{margin-top:130px;gap:0;border-block:1px solid var(--trace)}
+.stat{padding:38px 24px;background:none;border:0;clip-path:none;border-left:1px solid var(--line)}
+.stat:first-child{border:0;padding-left:0}.stat::before{display:none}
+.stat .n{font-size:clamp(40px,5.4vw,84px);line-height:1}
+.stat .l{font-size:14px;letter-spacing:.1em;margin-top:8px}
+
+/* ===== live ===== */
+.lv .shotwrap{position:absolute;inset:0;clip-path:inset(calc((1 - var(--k,0))*30%) calc((1 - var(--k,0))*24%))}
+.lv .shotwrap img{width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(calc(1.3 - var(--k,0)*.25))}
+.lv .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,7,10,.94) 0,rgba(5,7,10,.55) 32%,transparent 60%),linear-gradient(180deg,rgba(5,7,10,.8),transparent 34%)}
+.lv .sec-head{position:absolute;left:max(6vw,64px);right:max(6vw,64px);top:120px;margin:0}
+.lv .live-intro{position:absolute;left:max(6vw,64px);bottom:9svh;margin:0;color:var(--txt);font-size:clamp(22px,2.3vw,34px);line-height:1.25;max-width:21em;opacity:var(--k1,0)}
+#liveposts{padding-top:110px}
+.live-nav{margin-top:0}
+
+/* ===== galeria: duas fitas em sentidos opostos ===== */
+.gl .sc-stage{display:flex;flex-direction:column;justify-content:center;gap:2.2svh;cursor:grab;touch-action:pan-y;user-select:none;padding-top:66px}
+.gl .sc-stage.drag{cursor:grabbing}
+.gl .sec-head{margin:0 max(6vw,64px) 1.4svh}
+.strip{display:flex;gap:2.2svh;width:max-content;will-change:transform}
+.strip figure{position:relative;height:32svh;flex:none;overflow:hidden;border:1px solid var(--line);transition:border-color .2s}
+.strip.a figure{height:36svh}
+.strip img{height:100%;width:auto;max-width:none;pointer-events:none;transition:transform .6s var(--ease)}
+.strip figure::after{content:attr(data-id);position:absolute;left:8px;bottom:8px;font-family:var(--mono);font-size:13px;color:var(--neon);background:rgba(5,7,10,.78);padding:2px 7px}
+@media(hover:hover){.strip figure:hover{border-color:var(--neon)}.strip figure:hover img{transform:scale(1.05)}}
+
+/* ===== plugins ===== */
+.plug-intro{margin-top:-24px;font-size:22px}
+.plug{padding:22px;transition:none}
+.plug .meta,.rel .meta,.ig .meta{font-size:13px;letter-spacing:.08em}
+@media(min-width:961px){.plug:nth-child(even){margin-top:84px;margin-bottom:-84px}.inst{margin-top:130px}}
+
+/* ===== presskit ===== */
+.pk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(40px,6vw,100px);align-items:center}
+.pk-fan{position:relative;height:min(620px,70svh)}
+.pk-fan img{position:absolute;left:50%;top:50%;height:78%;width:auto;max-width:none;border:1px solid var(--trace);box-shadow:0 26px 60px -14px rgba(0,0,0,.85);will-change:transform}
+.pk h3{font-family:var(--display);font-weight:900;font-size:clamp(28px,3.4vw,52px);line-height:1.08;margin-bottom:18px}
+.pk p{color:var(--mute);font-size:21px;margin-bottom:26px;max-width:34em}
+.pk ul{list-style:none;border-top:1px solid var(--line);margin-bottom:30px}
+.pk li{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--line);font-size:19px}
+.pk li span{font-family:var(--mono);color:var(--neon);font-size:15px;white-space:nowrap}
+.pk-dl{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.pk-dl .main{background:var(--neon);color:#04110a}
+.pk-dl .main:hover{background:#b9ffd6}
+.pk-dl small{font-family:var(--mono);font-size:13px;letter-spacing:0;text-transform:none;opacity:.85;margin-left:8px}
+
+/* ===== booking ===== */
+#booking{min-height:100svh;padding-top:170px;padding-bottom:110px;overflow:clip;display:flex;flex-direction:column;justify-content:center}
+.bk-ph{position:absolute;inset:-8% 0;background:url(assets/img/duo-fisheye.jpg) 50% 40%/cover;filter:grayscale(.5) brightness(.62) contrast(1.1);transform:translateY(calc((var(--y,.5) - .5)*-9%)) scale(1.08);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 34%,#000 74%,transparent);mask-image:linear-gradient(180deg,transparent,#000 34%,#000 74%,transparent)}
+.bk-sh{position:absolute;inset:0;background:radial-gradient(ellipse 62% 48% at 50% 60%,rgba(5,7,10,.9),rgba(5,7,10,.5) 60%,rgba(5,7,10,.25))}
+#booking .wrap{position:relative;width:100%}
+.booking{background:none;border:0;clip-path:none;padding:20px 0 0}.booking::before{display:none}
+.booking h3{font-weight:900;font-size:clamp(34px,7vw,112px);line-height:1}
+.booking p{color:var(--txt);font-size:22px}
+.booking .btn.go{font-size:clamp(14px,1.3vw,18px);padding:22px 38px;border-color:var(--trace);color:var(--txt);background:rgba(5,7,10,.85);transition:background .4s,color .4s,border-color .4s,box-shadow .4s}
+.booking .btn.go.live{background:var(--neon);color:#04110a;border-color:var(--neon);box-shadow:0 0 50px rgba(57,255,136,.45)}
+.booking .btn.go:hover{background:#fff;color:#000}
+.socials a{color:var(--txt);background:rgba(5,7,10,.7);border-color:var(--trace);letter-spacing:.1em;font-size:14px;padding:13px 16px}
+footer{font-size:13px;letter-spacing:.06em;background:var(--bg)}
+
+.rv{transition:opacity .7s var(--ease),transform .7s var(--ease);transform:translateY(22px)}
+
+@media(min-width:961px) and (max-width:1380px){nav ul{gap:12px;font-size:13px;letter-spacing:.04em}nav .brand{flex:none}nav ul li{white-space:nowrap}}
+@media(max-width:960px){
+  section{padding:104px 22px 104px 40px}
+  .sec-head{gap:14px;margin-bottom:40px}.sec-head h2{font-size:clamp(34px,10.4vw,64px)}
+  .sh-top,.lv .sec-head{left:40px;right:22px;top:96px}.lv .live-intro{left:40px;right:22px}
+  .gl .sec-head{margin:0 22px 1.4svh 40px}
+  .burger{padding:11px 14px}
+  .h-logo{width:min(94vw,640px);top:12svh}
+  .h-duo{width:max(196vw,92svh);max-width:1300px;margin-left:-2vw;bottom:9svh}
+  .h-floor{height:56%}
+  .h-copy .btn{padding:16px 20px;letter-spacing:.06em}
+  .rel-split,.pk,.nitro-txt{grid-template-columns:minmax(0,1fr)}
+  .rel-now{position:static}
+  .rel-list .rel:nth-child(n){margin-inline:0}
+  .nitro .clip{aspect-ratio:4/3}.nitro-txt{margin-top:-34px;padding:0}.nitro .side{padding-top:0}
+  #remixGrid{grid-template-columns:minmax(0,1fr)}#remixGrid .rel:nth-child(n){margin-top:0}
+  .about .specs{grid-template-columns:minmax(0,1fr)}.about .specs div{display:flex;padding:12px 0;border-bottom:1px solid var(--line)}
+  .cores{margin-top:80px;grid-template-columns:minmax(0,1fr)}.core:nth-child(1){margin-right:13vw}.core:nth-child(2){margin-top:20px;margin-left:13vw}
+  .core:nth-child(2) .cap{right:0}
+  .stats{margin-top:80px;grid-template-columns:1fr 1fr}.stat{padding:24px 14px}.stat:nth-child(odd){border-left:0;padding-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .strip.a figure{height:33svh}.strip figure{height:29svh}
+  .plug{padding:16px}
+  .pk-fan{height:400px;order:-1}.pk-fan img{height:70%}
+  .pk-dl .btn{width:100%}
+  .live-nav button{width:48px;height:48px}
+  #booking{padding-top:120px}
+}
+@media(prefers-reduced-motion:reduce){
+  .strip{transform:none!important}
+  .gl .sc-stage{overflow-x:auto;justify-content:flex-start;cursor:auto}
+  .about .txt .w{opacity:1}
+}
+.hero>.sc-stage{width:100%;max-width:none;margin:0;left:auto;right:auto}
+.sec-head.rv{transform:none}
+.core .cap,.core:nth-child(2) .cap{right:18px}.core:nth-child(1) .cap{right:auto;left:18px}
+.h-logo img{height:auto}
+.pk-fan img{height:72%}
+@media(max-width:960px){.h-logo{top:15svh;width:min(97vw,680px)}.h-duo{bottom:5svh}}
+/* entrada, versao 2: tunel, contornos, luz no ritmo e paineis */
+.h-tun{inset:0;width:100%;height:100%;pointer-events:none}
+.h-pcb .t,.h-pcb circle{display:none}
+.h-echo{left:50%;bottom:-1px;width:min(1230px,108svh);aspect-ratio:3/2;transform-origin:50% 100%;pointer-events:none}
+.h-echo i{position:absolute;inset:0;background:url(assets/img/duo-line.webp) 0 0/100% 100% no-repeat;transform-origin:50% 62%;opacity:0;will-change:transform,opacity}
+.h-echo i:nth-child(3){filter:hue-rotate(35deg)}
+.h-echo i:nth-child(5){filter:hue-rotate(-145deg) saturate(1.6)}
+.h-duo .rim{position:absolute;inset:0;-webkit-mask:url(assets/img/duo-cut-m.webp) 0 0/100% 100% no-repeat;mask:url(assets/img/duo-cut-m.webp) 0 0/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none}
+.h-duo .rim.g{background:linear-gradient(258deg,rgba(57,255,136,.62) 24%,rgba(57,255,136,.12) 44%,transparent 58%)}
+.h-duo .rim.r{background:linear-gradient(100deg,rgba(255,45,85,.6) 14%,rgba(255,45,85,.16) 36%,transparent 50%)}
+.h-front{filter:blur(2.5px)}
+.h-pan{bottom:clamp(28px,6svh,64px);z-index:4;width:250px;padding:18px 20px;background:rgba(5,10,8,.78);border:1px solid var(--trace);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.h-pan.l{left:4vw}.h-pan.r{right:4vw;color:var(--txt);text-decoration:none;transition:background .2s,border-color .2s}
+.h-pan.r:hover{border-color:var(--neon);background:rgba(10,34,22,.92)}
+.h-pan b{font-family:var(--display);font-weight:900;font-size:44px;line-height:1;color:var(--neon)}
+.h-pan span{font-family:var(--mono);font-size:15px;margin-left:8px;color:var(--txt)}
+.h-pan .eq{display:flex;gap:4px;height:44px;margin-top:12px;align-items:flex-end}
+.h-pan .eq i{flex:1;height:100%;background:var(--neon);transform-origin:50% 100%;transform:scaleY(.3)}
+.h-pan .eq i:nth-child(n+13){background:var(--hot)}
+.h-pan small{display:block;font-family:var(--mono);font-size:13px;color:#ff6d88;margin-bottom:10px}
+.h-pan strong{display:block;font-family:var(--display);font-weight:900;font-size:21px;line-height:1.15}
+.h-pan em{display:block;font-style:normal;font-family:var(--mono);font-size:15px;color:var(--neon);margin-top:14px}
+@media(max-width:1180px){.h-pan{display:none}}
+@media(max-width:960px){.h-echo{width:max(196vw,92svh);max-width:1300px;margin-left:-2vw;bottom:5svh}.h-front{display:none}}
+
+/* mais tecnologico */
+.h-ring{left:50%;top:50%;width:min(112svh,1100px);aspect-ratio:1;fill:none;stroke:var(--neon);stroke-width:1.6;pointer-events:none}
+.h-ring .th{stroke-width:7}.h-ring .hot{stroke:var(--hot)}
+.h-ring g{transform-origin:500px 500px;animation:rot 60s linear infinite}.h-ring .a{opacity:.6}.h-ring .b{animation-duration:38s;animation-direction:reverse;opacity:.75}.h-ring .c{animation-duration:14s}
+@keyframes rot{to{transform:rotate(360deg)}}
+.h-duo .rim{mix-blend-mode:color-dodge}
+.h-duo .rim.g{background:linear-gradient(258deg,rgba(57,255,136,.5) 24%,rgba(57,255,136,.1) 44%,transparent 58%)}
+.h-duo .rim.r{background:linear-gradient(100deg,rgba(255,45,85,.5) 14%,rgba(255,45,85,.12) 36%,transparent 50%)}
+.h-duo .scan{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(assets/img/duo-cut-m.webp) 0 0/100% 100% no-repeat;mask:url(assets/img/duo-cut-m.webp) 0 0/100% 100% no-repeat;pointer-events:none;mix-blend-mode:screen}
+.h-duo .scan i{position:absolute;left:0;right:0;top:0;height:34%;border-bottom:3px solid #b9ffd6;
+  background:linear-gradient(0deg,rgba(57,255,136,.5),transparent),repeating-linear-gradient(0deg,rgba(57,255,136,.55) 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,rgba(57,255,136,.55) 0 1px,transparent 1px 14px);
+  -webkit-mask:linear-gradient(0deg,#000,transparent);mask:linear-gradient(0deg,#000,transparent);transform:translateY(-110%);animation:scan 5.5s linear 2.2s infinite}
+@keyframes scan{0%{transform:translateY(-110%)}55%,100%{transform:translateY(320%)}}
+.h-duo .trk{position:absolute;pointer-events:none;opacity:0}
+.h-duo .trk i{position:absolute;inset:0;--c:var(--neon);background-image:linear-gradient(var(--c) 0 0),linear-gradient(var(--c) 0 0),linear-gradient(var(--c) 0 0),linear-gradient(var(--c) 0 0),linear-gradient(var(--c) 0 0),linear-gradient(var(--c) 0 0),linear-gradient(var(--c) 0 0),linear-gradient(var(--c) 0 0);
+  background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:26px 3px,3px 26px,26px 3px,3px 26px,26px 3px,3px 26px,26px 3px,3px 26px;background-repeat:no-repeat}
+.h-duo .trk span{position:absolute;bottom:0;font-family:var(--mono);font-size:14px;line-height:1;color:var(--txt);white-space:nowrap;padding:8px 10px;background:rgba(5,10,8,.86);border:1px solid var(--neon)}
+.h-duo .trk b{color:var(--neon);font-weight:400}
+.h-duo .t2{left:24.5%;top:15%;width:21.5%;height:39%}.h-duo .t2 span{right:calc(100% + 34px)}
+.h-duo .t1{left:50%;top:16.5%;width:24%;height:39%}.h-duo .t1 span{left:calc(100% + 34px)}
+.h-duo .trk span::after{content:'';position:absolute;top:50%;width:34px;height:1px;background:var(--neon)}.t2 span::after{left:100%}.t1 span::after{right:100%}
+.h-duo .t1 i{--c:var(--hot)}.h-duo .t1 span{border-color:var(--hot)}.h-duo .t1 span::after{background:var(--hot)}.h-duo .t1 b{color:#ff6d88}
+.h-logo .gx{position:absolute;inset:0;opacity:0;filter:invert(1) sepia(1) saturate(9) hue-rotate(290deg);animation:gx 6.4s steps(1) 3s infinite}
+@keyframes gx{0%,91%,100%{opacity:0;transform:none}92%{opacity:.9;clip-path:inset(18% 0 66% 0);transform:translateX(-18px)}94%{opacity:.9;clip-path:inset(58% 0 22% 0);transform:translateX(24px)}96%{opacity:.8;clip-path:inset(38% 0 50% 0);transform:translateX(-10px)}98%{opacity:0}}
+@media(max-width:960px){.h-ring{width:150vw;top:52%}.h-duo .trk span{display:none}.h-duo .trk i{background-size:18px 2px,2px 18px,18px 2px,2px 18px,18px 2px,2px 18px,18px 2px,2px 18px}}
+@media(prefers-reduced-motion:reduce){.h-ring g,.h-duo .scan i,.h-logo .gx{animation:none}}
+.h-logo::before{content:'';position:absolute;inset:-14% -4%;background:radial-gradient(ellipse closest-side,rgba(3,8,6,.82) 45%,rgba(3,8,6,.5) 72%,transparent)}
+.h-logo.lit::before{opacity:0}
+.hero .hud{background:rgba(4,8,6,.8);padding:10px 14px;border-left:2px solid var(--neon)}
+.hero .hud.tr{border-left:0;border-right:2px solid var(--neon)}
+
+.plug-head{margin-bottom:44px}
+.plug-head h3{font-family:var(--display);font-weight:900;font-size:clamp(28px,3.4vw,52px);line-height:1.08;margin-bottom:18px}
+.plug-head p{color:var(--mute);font-size:21px;max-width:34em}
+
+.pk-dl .main{background:none;color:var(--neon);transition:background .4s,color .4s,box-shadow .4s}
+.pk-dl .main.live,.pk-dl .main:hover{background:var(--neon);color:#04110a}
+.bk-ph{-webkit-mask-image:linear-gradient(180deg,transparent,#000 34%,#000 74%,transparent),linear-gradient(90deg,transparent 3%,#000 12%,#000 88%,transparent 97%);mask-image:linear-gradient(180deg,transparent,#000 34%,#000 74%,transparent),linear-gradient(90deg,transparent 3%,#000 12%,#000 88%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
+
+.h-duo .rim{mix-blend-mode:overlay}
+.h-duo .rim.r{background:linear-gradient(100deg,rgba(255,45,85,.85) 14%,rgba(255,45,85,.25) 38%,transparent 52%)}
+.h-duo .rim.g{background:linear-gradient(258deg,rgba(57,255,136,.8) 24%,rgba(57,255,136,.2) 44%,transparent 58%)}
 </style>
 </head>
 <body>
@@ -308,22 +605,44 @@ footer img{height:30px;filter:invert(1);opacity:.7}
     <li><a href="#gallery">Gallery</a></li>
     <li><a href="#plugins">Plugins</a></li>
     <li><a href="#booking">Booking</a></li>
+    <li><a href="#presskit">Presskit</a></li>
   </ul>
 </nav>
 
-<header class="hero" id="top">
-  <div class="photo"></div>
-  <div class="hud tl">SYS.STATUS <b>ONLINE</b><br>GENRE <b>PSYTRANCE</b><br>BPM <b>145</b><br>ORIGIN <b>BR</b></div>
-  <div class="hud br">CORE_01 <b>JUNIOR</b><br>CORE_02 <b>ALAN</b><br>LABELS <b>X7M · SYNK87</b></div>
-  <div class="hero-inner">
-    <img class="logo" src="assets/img/logo.png" alt="Synthetic System">
-    <p class="tag"><span id="typed"></span><span class="cursor"></span></p>
-    <div class="hero-cta">
-      <a class="btn" href="#releases">▶ Ouça os lançamentos</a>
-      <a class="btn alt" href="#booking">Booking</a>
+<div id="page">
+<svg id="sig" aria-hidden="true"></svg>
+<header class="hero" id="top" data-sc-act="pin" data-sc-span="2.7">
+  <div class="sc-stage" data-sc-stage>
+    <div class="ly h-glow"></div>
+    <canvas class="ly h-tun" aria-hidden="true"></canvas>
+    <svg class="ly h-pcb" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <div class="ly h-flood"></div>
+    <svg class="ly h-ring" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+    <div class="ly h-echo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ly h-logo"><h1><img class="neon" src="assets/img/logo.png" width="1486" height="364" alt="Synthetic System"><img class="gx" src="assets/img/logo.png" width="1486" height="364" alt="" aria-hidden="true"><img class="ink" src="assets/img/logo.png" width="1486" height="364" alt=""></h1></div>
+    <div class="ly h-duo">
+      <picture><source media="(max-width:700px)" srcset="assets/img/duo-cut-m.webp"><img src="assets/img/duo-cut.webp" alt="Junior Leite e Alan Boro" fetchpriority="high"></picture>
+      <div class="rim g"></div><div class="rim r"></div>
+      <img class="shade" src="assets/img/duo-shade.webp" alt="">
+      <div class="scan" aria-hidden="true"><i></i></div>
+      <div class="trk t2" aria-hidden="true"><i></i><span>CORE_02 <b>ALAN BORO</b></span></div>
+      <div class="trk t1" aria-hidden="true"><i></i><span>CORE_01 <b>JUNIOR LEITE</b></span></div>
+    </div>
+    <svg class="ly h-front" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="ly h-floor"></div>
+    <div class="ly h-flash"></div>
+    <div class="hud tl">SYS.STATUS <b>ONLINE</b><br>GENRE <b>PSYTRANCE</b><br>BPM <b>145</b><br>ORIGIN <b>BR</b></div>
+    <div class="hud tr">CORE_01 <b>JUNIOR</b><br>CORE_02 <b>ALAN</b><br>LABELS <b>X7M · SYNK87</b></div>
+    <div class="ly h-pan l"><b>145</b><span>BPM</span><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <a class="ly h-pan r" href="#releases"><small>// NEW RELEASE</small><strong>Ayahuasca Experience</strong><em>Ouvir agora</em></a>
+    <div class="ly h-copy">
+      <p class="tag"><span id="typed"></span><span class="cursor"></span></p>
+      <div class="hero-cta">
+        <a class="btn" href="#releases">Ouça os lançamentos</a>
+        <a class="btn alt" href="#booking">Booking</a>
+      </div>
     </div>
   </div>
-  <div class="scroll-hint">SCROLL</div>
 </header>
 
 <main>
@@ -332,17 +651,16 @@ footer img{height:30px;filter:invert(1);opacity:.7}
   <div class="wrap">
     <div class="sec-head rv"><span class="idx">0x01</span><h2 class="glitch">Latest <span>Releases</span></h2><div class="bus"></div></div>
 
-    <div class="feature chip rv">
-      <div>
+    <div class="rel-split">
+      <div class="rel-now rv">
         <div class="label">// NEW RELEASE · 2026</div>
         <h3 class="glitch">Ayahuasca Experience<br>(Remix)</h3>
         <p>O lançamento mais recente do Synthetic System. Psytrance psicodélico, timbres sintéticos e groove de pista — direto do laboratório para o dancefloor.</p>
+      <iframe src="https://open.spotify.com/embed/album/4nCXPbzRCLC9Yr7bJCsEeM?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Ayahuasca Experience (Remix)"></iframe>
         <a class="btn" href="https://open.spotify.com/album/4nCXPbzRCLC9Yr7bJCsEeM" target="_blank" rel="noopener">Abrir no Spotify ↗</a>
       </div>
-      <iframe src="https://open.spotify.com/embed/album/4nCXPbzRCLC9Yr7bJCsEeM?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Ayahuasca Experience (Remix)"></iframe>
+      <div class="rel-list" id="relGrid"></div>
     </div>
-
-    <div class="grid-rel" id="relGrid"></div>
 
     <div class="more rv">
       <a class="btn" href="https://open.spotify.com/artist/1uMxSMZa6qjrIoB3Lu3QYT" target="_blank" rel="noopener">Discografia completa no Spotify ↗</a>
@@ -351,13 +669,17 @@ footer img{height:30px;filter:invert(1);opacity:.7}
 </section>
 
 <!-- ============ SUPERHERO (album) ============ -->
-<section id="superhero">
+<section id="superhero" class="act sh" data-sc-act="pin" data-sc-span="2">
+  <div class="sc-stage" data-sc-stage>
+    <div class="sh-top"><div class="sec-head"><span class="idx">0x02</span><h2 class="glitch">Debut <span>Album</span></h2><div class="bus"></div></div></div>
+    <h3 class="sh-title">SUPERHERO<b aria-hidden="true">SUPERHERO</b><i aria-hidden="true"></i></h3>
+    <div class="sh-cap">PRIMEIRO ÁLBUM DA CARREIRA</div>
+  </div>
+</section>
+<section id="album">
   <div class="wrap">
-    <div class="sec-head rv"><span class="idx">0x02</span><h2 class="glitch">Debut <span>Album</span></h2><div class="bus"></div></div>
     <div class="album chip rv">
       <div class="album-txt">
-        <div class="badge">◆ PRIMEIRO ÁLBUM DA CARREIRA</div>
-        <h3 class="album-title" data-text="SUPERHERO">SUPERHERO</h3>
         <p>O primeiro álbum do Synthetic System: um sistema completo de psytrance, com faixa atrás de faixa de energia de pista, timbres tecnológicos e a identidade do duo do começo ao fim.</p>
         <div class="album-meta">
           <div><small>TYPE</small><b>LP / ÁLBUM</b></div>
@@ -376,17 +698,18 @@ footer img{height:30px;filter:invert(1);opacity:.7}
   <div class="wrap">
     <div class="sec-head rv"><span class="idx">0x03</span><h2 class="glitch">Re<span>mixes</span></h2><div class="bus"></div></div>
 
-    <div class="nitro chip rv">
+    <div class="nitro">
       <div class="clip">
         <video id="nitroVid" src="assets/video/nitrobong.mp4" poster="assets/video/nitrobong-poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
         <button class="snd" id="nitroSnd" aria-label="Ativar som">🔇 SOM</button>
         <span class="rec">● REC // NITRO_BONG.MP4</span>
       </div>
       <div class="nitro-txt">
-        <div class="label">// REMIX EM DESTAQUE</div>
         <h3 class="glitch">Nitro Bong<br><span>(Synthetic System Remix)</span></h3>
+        <div class="side">
         <p>Nossa versão para Nitro Bong, presença garantida nos sets. Assista ao mini clipe e ouça a versão completa no Spotify.</p>
         <iframe src="https://open.spotify.com/embed/track/2DHHypYR4AR0UvtYzUSU33?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Nitro Bong - Synthetic System Remix"></iframe>
+        </div>
       </div>
     </div>
 
@@ -400,7 +723,7 @@ footer img{height:30px;filter:invert(1);opacity:.7}
     <div class="sec-head rv"><span class="idx">0x04</span><h2 class="glitch">The <span>System</span></h2><div class="bus"></div></div>
 
     <div class="about">
-      <div class="txt rv">
+      <div class="txt">
         <p><strong>Synthetic System</strong> é sinônimo de explosão. Duo brasileiro de <strong>Psytrance</strong>, tem um som agressivo e melódico que não deixa confundir sua forte identidade: o verdadeiro psytrance, com um toque especial de progressividade.</p>
         <p>As mentes por trás do sistema são <strong>Junior Leite</strong> e <strong>Alan Boro</strong>, amigos com um ideal em comum: o psytrance.</p>
         <p>Com apresentações sempre contagiantes, o duo cativa o público por onde passa e vem ganhando cada vez mais espaço no cenário nacional, com lançamentos por selos como <strong>X7M Records</strong>, <strong>Synk87</strong>, entre outros.</p>
@@ -426,24 +749,26 @@ footer img{height:30px;filter:invert(1);opacity:.7}
           <div class="cap"><small>CORE_02</small><h3>ALAN</h3></div></div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ============ STATS ============ -->
-<section style="padding-top:0">
-  <div class="wrap stats">
+    <div class="stats">
     <div class="stat chip rv"><div class="n" data-count="15">0</div><div class="l">mil seguidores</div></div>
     <div class="stat chip rv"><div class="n" data-count="30" data-suffix="+">0</div><div class="l">faixas lançadas</div></div>
     <div class="stat chip rv"><div class="n" data-count="2012" data-plain="1">0</div><div class="l">online desde</div></div>
     <div class="stat chip rv"><div class="n" data-count="145">0</div><div class="l">BPM</div></div>
+    </div>
   </div>
 </section>
 
 <!-- ============ LIVE ============ -->
-<section id="live">
+<section id="live" class="act lv" data-sc-act="pin" data-sc-span="2.1">
+  <div class="sc-stage" data-sc-stage>
+    <div class="shotwrap"><img src="assets/img/live-04.jpg" alt="Synthetic System ao vivo, com a pista vista de trás da cabine"></div>
+    <div class="shade"></div>
+    <div class="sec-head"><span class="idx">0x05</span><h2 class="glitch">Live <span>Sessions</span></h2><div class="bus"></div></div>
+    <p class="live-intro">O sistema rodando ao vivo: registros das pistas, festivais e raves direto do nosso Instagram.</p>
+  </div>
+</section>
+<section id="liveposts">
   <div class="wrap">
-    <div class="sec-head rv"><span class="idx">0x05</span><h2 class="glitch">Live <span>Sessions</span></h2><div class="bus"></div></div>
-    <p class="live-intro rv">O sistema rodando ao vivo: registros das pistas, festivais e raves direto do nosso Instagram.</p>
     <div class="live-nav rv"><button id="livePrev" aria-label="Anterior">◀</button><button id="liveNext" aria-label="Próximo">▶</button></div>
     <div class="live-grid" id="liveGrid">
       <div class="ig chip rv"><div class="meta"><span>LIVE_01 // <b>BUENOS AIRES · ARG</b></span></div>
@@ -461,10 +786,11 @@ footer img{height:30px;filter:invert(1);opacity:.7}
 </section>
 
 <!-- ============ GALLERY ============ -->
-<section id="gallery">
-  <div class="wrap">
-    <div class="sec-head rv"><span class="idx">0x06</span><h2 class="glitch">Visual <span>Data</span></h2><div class="bus"></div></div>
-    <div class="gallery rv" id="galleryGrid"></div>
+<section id="gallery" class="act gl" data-sc-act="pin" data-sc-span="3.4">
+  <div class="sc-stage" data-sc-stage>
+    <div class="sec-head"><span class="idx">0x06</span><h2 class="glitch">Visual <span>Data</span></h2><div class="bus"></div></div>
+    <div class="strip a" id="stripA"></div>
+    <div class="strip b" id="stripB"></div>
   </div>
 </section>
 
@@ -472,7 +798,7 @@ footer img{height:30px;filter:invert(1);opacity:.7}
 <section id="plugins">
   <div class="wrap">
     <div class="sec-head rv"><span class="idx">0x07</span><h2 class="glitch">Plug<span>ins</span></h2><div class="bus"></div></div>
-    <p class="plug-intro rv">Para quem produz: os efeitos que criamos para o nosso estúdio, com download grátis para Windows e Mac.</p>
+    <div class="plug-head rv"><h3>Para produtores</h3><p>Os efeitos que criamos para o nosso estúdio, com download grátis para Windows e Mac.</p></div>
     <div class="plug-grid" id="plugGrid"></div>
     <div class="inst">
       <details class="chip rv">
@@ -507,13 +833,14 @@ footer img{height:30px;filter:invert(1);opacity:.7}
 
 <!-- ============ BOOKING ============ -->
 <section id="booking">
+  <div class="bk-ph"></div><div class="bk-sh"></div>
   <div class="wrap">
     <div class="sec-head rv"><span class="idx">0x08</span><h2 class="glitch">Booking <span>&amp; Contato</span></h2><div class="bus"></div></div>
-    <div class="booking chip rv">
+    <div class="booking">
       <h3>Conecte o <em>sistema</em><br>na sua pista.</h3>
       <p>Festivais, festas e eventos — fale com a gente para datas, rider técnico e presskit completo.</p>
       <div class="hero-cta">
-        <a class="btn alt" href="https://wa.me/5518981020290" target="_blank" rel="noopener">Bookings · WhatsApp ↗</a>
+        <a class="btn go" id="go" href="https://wa.me/5518981020290" target="_blank" rel="noopener">Bookings · WhatsApp ↗</a>
       </div>
       <div class="socials">
         <a href="https://open.spotify.com/artist/1uMxSMZa6qjrIoB3Lu3QYT" target="_blank" rel="noopener">SPOTIFY</a>
@@ -524,6 +851,32 @@ footer img{height:30px;filter:invert(1);opacity:.7}
     </div>
   </div>
 </section>
+
+<!-- ============ PRESSKIT ============ -->
+<section id="presskit">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="idx">0x09</span><h2 class="glitch">Press<span>kit</span></h2><div class="bus"></div></div>
+    <div class="pk">
+      <div class="rv">
+        <h3>Para contratantes</h3>
+        <p>Tudo para divulgar o Synthetic System na arte do seu evento e nas suas redes, pronto para baixar.</p>
+        <ul>
+          <li>Fotos do duo, do Junior e do Alan <span>25 JPG</span></li>
+          <li>Logo com fundo transparente em preto, branco e verde <span>6 PNG</span></li>
+          <li>Vídeo de divulgação vertical <span>MP4 · 15 s</span></li>
+          <li>Biografia, contato e links <span>TXT</span></li>
+        </ul>
+        <div class="pk-dl">
+          <a class="btn main" id="pkgo" data-pk="Completo" download>Baixar presskit<small>39 MB</small></a>
+          <a class="btn" data-pk="Fotos" download>Só fotos<small>11 MB</small></a>
+          <a class="btn" data-pk="Logos" download>Só logos<small>0,1 MB</small></a>
+        </div>
+      </div>
+      <div class="pk-fan" aria-hidden="true"><img src="assets/img/duo-back.jpg" alt=""><img src="assets/img/duo-grey.jpg" alt=""><img src="assets/img/duo-side.jpg" alt=""></div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -531,9 +884,11 @@ footer img{height:30px;filter:invert(1);opacity:.7}
   <span>© 2026 SYNTHETIC SYSTEM // ALL CIRCUITS RESERVED</span>
   <span>X7M RECORDS · SYNK87</span>
 </footer>
+</div>
 
 <div class="lightbox" id="lb"><img alt=""></div>
 
+<script src="scrollcraft.js"></script>
 <script>
 /* ---------- releases (mais recentes primeiro) ---------- */
 const releases = [
@@ -581,7 +936,7 @@ const plugins = [
    d:'Agulha, estalos, riscos e oscilação do motor para envelhecer qualquer som.'},
 ];
 document.getElementById('plugGrid').innerHTML = plugins.map((p,i)=>`
-  <article class="plug chip rv">
+  <article class="plug chip" data-sc-tilt="4">
     <div class="meta"><span>VST_${String(i+1).padStart(2,'0')} // <b>GRÁTIS</b></span><span>v${p.v}</span></div>
     <button class="shot" aria-label="Ampliar a interface do ${p.n}"><img src="assets/img/plugin-${p.n.toLowerCase()}.jpg" alt="Interface do ${p.n}" loading="lazy"></button>
     <h3>${p.n}</h3>
@@ -592,6 +947,10 @@ document.getElementById('plugGrid').innerHTML = plugins.map((p,i)=>`
       <a href="${DL}${p.n}-${p.v}-Mac.zip" download aria-label="Baixar ${p.n} para Mac">Mac<small>AU + VST3 · ${p.mac} MB</small></a>
     </div>
   </article>`).join('');
+
+/* ---------- presskit ---------- */
+const PK = location.hostname==='localhost' ? 'downloads/' : 'https://github.com/juniorpleu/synthetic-system-site/releases/download/presskit/';
+document.querySelectorAll('[data-pk]').forEach(a=>a.href=PK+'SyntheticSystem-Presskit-'+a.dataset.pk+'.zip');
 
 /* ---------- doação: copiar Pix ---------- */
 const px=document.getElementById('pixCopy');
@@ -634,12 +993,13 @@ ul.querySelectorAll('a').forEach(a=>a.onclick=()=>ul.classList.remove('open'));
 /* ---------- gallery (palco + presskit) ---------- */
 const photos=['live-04','live-07','live-03','live-08','live-05','live-01','live-10','live-06','live-11','live-09','live-02',
   'duo-green','duo-back','duo-fisheye','duo-red','duo-grey','duo-fisheye2','duo-x2'];
-document.getElementById('galleryGrid').innerHTML=photos.map((p,i)=>
-  `<figure data-id="IMG_${String(i+1).padStart(3,'0')}"><img src="assets/img/${p}.jpg" alt="Synthetic System${p.startsWith('live')?' ao vivo':''}" loading="lazy"></figure>`).join('');
+const fig=(p,i)=>`<figure data-id="IMG_${String(i+1).padStart(3,'0')}" role="button" tabindex="0" aria-label="Ampliar foto ${i+1}"><img src="assets/img/${p}.jpg" alt="Synthetic System${p.startsWith('live')?' ao vivo':''}" draggable="false"></figure>`;
+document.getElementById('stripA').innerHTML=photos.map((p,i)=>i%2?'':fig(p,i)).join('');
+document.getElementById('stripB').innerHTML=photos.map((p,i)=>i%2?fig(p,i):'').join('');
 
 /* ---------- lightbox ---------- */
 const lb=document.getElementById('lb');
-document.querySelectorAll('.gallery figure,.plug .shot').forEach(f=>f.onclick=()=>{lb.querySelector('img').src=f.querySelector('img').src;lb.classList.add('on')});
+document.querySelectorAll('.strip figure,.plug .shot').forEach(f=>{f.onkeydown=e=>{if(f.tagName==='FIGURE'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();moved=0;f.onclick()}};f.onclick=()=>{if(moved>5)return;lb.querySelector('img').src=f.querySelector('img').src;lb.classList.add('on')}});addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 lb.onclick=()=>lb.classList.remove('on');
 
 /* ---------- PCB canvas: traces + signal pulses ---------- */
@@ -662,10 +1022,10 @@ function drawStatic(){cx.clearRect(0,0,W,H);const r=3*devicePixelRatio;
   cx.lineWidth=1.4*devicePixelRatio;cx.strokeStyle='#0f3324';cx.fillStyle='#05070a';
   traces.forEach(t=>{cx.beginPath();t.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()});
   traces.forEach(t=>{[t.pts[0],t.pts[t.pts.length-1]].forEach(p=>{cx.beginPath();cx.arc(p[0],p[1],r,0,7);cx.fill();cx.stroke()})});
-  staticImg=cx.getImageData(0,0,W,H)}
+  staticImg=staticImg||document.createElement("canvas");staticImg.width=W;staticImg.height=H;staticImg.getContext("2d").drawImage(cv,0,0)}
 function at(t,d){for(let k=1;k<t.pts.length;k++){const a=t.pts[k-1],b=t.pts[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
   if(d<=l){const f=d/l;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}d-=l}return t.pts[t.pts.length-1]}
-function tick(){cx.putImageData(staticImg,0,0);
+function tick(){cx.clearRect(0,0,W,H);cx.drawImage(staticImg,0,0);
   if(pulses.length<26&&Math.random()<.25)pulses.push({t:traces[Math.floor(Math.random()*traces.length)],d:0,
     v:(2+Math.random()*3)*devicePixelRatio,c:Math.random()<.85?'57,255,136':'255,45,85'});
   pulses=pulses.filter(p=>p.d<p.t.L);
@@ -674,6 +1034,177 @@ function tick(){cx.putImageData(staticImg,0,0);
   requestAnimationFrame(tick)}
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(build,200)});
 build();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tick();
+/* ======================================================================
+   SIGNAL: um pulso percorre a pagina e liga cada secao ao passar
+   ====================================================================== */
+var moved=0;
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), ss=(p,a,b)=>{const t=cl((p-a)/(b-a));return t*t*(3-2*t)};
+if(RM)$$('[data-sc-act]').forEach(a=>{if(a.dataset.scSpan)a.dataset.scSpan='1.01'});
+$$('.sec-head .bus').forEach(b=>b.appendChild(document.createElement('i')));
+
+/* biografia: palavras acendem conforme a leitura */
+$$('.about .txt p').forEach(p=>{const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();
+  c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t))f.append(t);else{const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s)}});c.replaceWith(f)}else walk(c)})};walk(p)});
+const words=$$('.about .txt .w');
+
+/* circuitos da entrada */
+const mk=(d,c)=>`<path class="${c}" d="${d}" pathLength="1"/>`;
+const L=['M-20 150H260l70 70h210l90 90h120','M-20 330H180l60 60h260l70 60h170','M-20 560H300l50-50h240l40-20h150','M-20 760H220l110-110h250l80-90h100',
+ 'M1620 120H1330l-60 80h-190l-90 100H850','M1620 300H1420l-70 70h-230l-60 70H850','M1620 540H1300l-50-40H1040l-40-20H840','M1620 780H1390l-120-120H1060l-90-100H850',
+ 'M480 -20V90l90 90v130l130 110','M1130 -20V80l-90 100v120L910 420'];
+$('.h-pcb').innerHTML=L.map(d=>mk(d,'t')).join('')+L.map(d=>mk(d,'s')).join('')+[[330,220],[240,390],[350,510],[330,650],[1270,200],[1350,370],[1250,500],[1270,660],[570,180],[1040,180]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="8"/>`).join('');
+const F=['M-40 470H70l70 80v170l90 90v130','M-40 640H30l60 70v230','M1640 430H1540l-80 90v150l-90 100v170','M1640 620h-60l-60 70v250'];
+$('.h-front').innerHTML=F.map(d=>`<path class="k" d="${d}"/><path class="e" d="${d}"/>`).join('')+[[140,560],[1460,530],[1520,700]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="20"/>`).join('');
+const pulseLines=$$('.h-pcb .s');pulseLines.forEach(p=>p.style.strokeDasharray='1 1');
+
+const H={act:$('#top'),pcb:$('.h-pcb'),glow:$('.h-glow'),flood:$('.h-flood'),logo:$('.h-logo'),neon:$('.h-logo .neon'),ink:$('.h-logo .ink'),duo:$('.h-duo'),shade:$('.h-duo .shade'),
+  front:$('.h-front'),flash:$('.h-flash'),floor:$('.h-floor'),copy:$('.h-copy'),echo:$('.h-echo'),hud:$$('.hero .hud')};
+let mx=0,my=0,tx=0,ty=0;
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!RM)addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
+const prog=el=>{const r=el.getBoundingClientRect();return cl(-r.top/Math.max(1,r.height-innerHeight))};
+const life=el=>{const r=el.getBoundingClientRect();return cl((innerHeight-r.top)/(r.height+innerHeight))};
+/* aneis de HUD */
+(()=>{const tk=(r,n,l)=>Array.from({length:n},(_,i)=>{const a=i/n*6.28318,L=i%5?l:l*2;return`M${(500+r*Math.cos(a)).toFixed(1)} ${(500+r*Math.sin(a)).toFixed(1)}L${(500+(r+L)*Math.cos(a)).toFixed(1)} ${(500+(r+L)*Math.sin(a)).toFixed(1)}`}).join('');
+$('.h-ring').innerHTML=`<g class="a"><path d="${tk(396,120,9)}"/><circle cx="500" cy="500" r="388"/></g><g class="b"><circle cx="500" cy="500" r="440" stroke-dasharray="210 40 30 40" class="th"/><circle cx="500" cy="500" r="456" stroke-dasharray="4 14"/></g><g class="c"><circle cx="500" cy="500" r="340" stroke-dasharray="330 1806" class="th"/><circle cx="500" cy="500" r="340" stroke-dasharray="120 2016" stroke-dashoffset="-1000" class="th hot"/></g>`})();
+/* tunel de circuito em WebGL; tq baixa a resolucao em aparelhos lentos */
+let tq=1,slow=0,fr=0;
+const tun=(()=>{const c=$('.h-tun'),g=c.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true});if(!g)return null;
+const fs=`precision highp float;uniform vec2 R;uniform float T,E,Z,K;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){
+ vec2 u=(gl_FragCoord.xy-.5*R)/min(R.x,R.y*1.25);u.y+=.02;
+ float tw=.14*sin(T*.23);float cs=cos(tw),sn=sin(tw);u=mat2(cs,-sn,sn,cs)*u;
+ vec2 q=abs(u);float oc=max(max(q.x*.86,q.y),(q.x+q.y)*.68);float r=mix(oc,length(u),.12)+1e-4;
+ float a=atan(u.y,u.x)/6.28318+.5;float d=.34/r;float z=d+Z;float N=40.;
+ vec3 col=vec3(0.);float px=1.5/min(R.x,R.y);
+ vec3 gr=vec3(.22,1.,.53),cy=vec3(0.,.9,1.),ht=vec3(1.,.18,.33);
+ for(int k=0;k<2;k++){float N=k==0?44.:88.;float zs=k==0?1.1:2.;float dim=k==0?1.:.34;float sd=float(k)*31.;
+  float x=a*N,zz=z*zs;float ln=floor(x),zc=floor(zz);float fx=fract(x),fz=fract(zz);
+  float s0=h(vec2(ln+sd,zc))>.5?.27:-.27,s1=h(vec2(ln+sd,zc+1.))>.5?.27:-.27;
+  float run=clamp(.54*6.28318/N*d*zs,.02,.9);
+  float m=clamp((fz-.5)/run+.5,0.,1.);float xl=.5+mix(s0,s1,m);float dia=(s0!=s1&&m>0.&&m<1.)?.72:1.;
+  float w=max(px*N/(6.28318*r),.012);float on=step(.2,h(vec2(ln+sd+4.,zc)));
+  float line=smoothstep(w*1.7,w*.5,abs(fx-xl)*dia)*on;
+  vec2 nd=vec2((fx-.5-s0)/N*6.28318,(fz-.12)/zs/d);float nr=length(nd);float hasn=step(.66,h(vec2(ln+sd,zc+50.)));
+  float node=smoothstep(.021,.016,nr)*smoothstep(.009,.013,nr)*hasn;line*=1.-smoothstep(.02,.016,nr)*hasn;
+  float pu=pow(fract(z*.3-T*(.4+.35*h(vec2(ln+sd,3.)))+h(vec2(ln+sd,9.))),18.);
+  vec3 pc=mix(gr,cy,step(.74,h(vec2(ln+sd,1.))));pc=mix(pc,ht,step(.9,h(vec2(ln+sd,5.))));
+  col+=dim*(gr*(line*(.3+.2*E+.35*K)+node*.8)+pc*line*pu*2.8);}
+ {vec2 g2=vec2(a*11.,z*.62);vec2 c=floor(g2),f=fract(g2)-.5;float hc=h(c+80.);if(hc>.7){
+  vec2 s=vec2(.27,.2);vec2 q2=abs(f)-s;float bx=max(q2.x,q2.y);float w=max(px*11./(6.28318*r),.006);
+  float body=step(bx,0.);col*=1.-body*.93;float ed=smoothstep(w*1.8,w*.5,abs(bx));
+  float pins=step(0.,q2.x)*step(q2.x,.055)*step(q2.y,-.02)*step(.5,fract(f.y*22.))+step(0.,q2.y)*step(q2.y,.05)*step(q2.x,-.02)*step(.5,fract(f.x*18.));
+  vec2 cg=floor((f+s)*vec2(20.,16.));float bit=step(.62,h(cg+c+floor(T*3.+hc*9.)))*step(bx,-.05)*step(.25,fract((f.x+s.x)*20.))*step(.35,fract((f.y+s.y)*16.));
+  col+=gr*(ed*.95+pins*.6)+mix(gr,cy,step(.85,hc))*bit*(.4+.35*E);}}
+ float gate=pow(max(0.,1.-abs(fract(z*.25)-.5)*2.),40.);col+=gr*gate*(.30+.5*E);
+ float fog=smoothstep(.06,.42,r);col*=fog*smoothstep(1.35,.45,r);
+ float b1=pow(max(0.,cos(a*6.28318*5.+T*.5)),90.),b2=pow(max(0.,cos(a*6.28318*4.-T*.37+1.)),120.);
+ col+=(gr*b1*.2+ht*b2*.14)*(.55+.6*E+K)*smoothstep(.02,.3,r)*smoothstep(1.3,.2,r);
+ col+=gr*exp(-r*4.6)*(.2+.16*E+.6*K);
+ float al=clamp(max(col.r,max(col.g,col.b)),0.,1.);gl_FragColor=vec4(min(col,vec3(1.)),al);}`;
+const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));return o};
+const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(pr);g.useProgram(pr);
+g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+const U={};['R','T','E','Z','K'].forEach(k=>U[k]=g.getUniformLocation(pr,k));let w=0,hh=0;
+return{c,draw(T,E,Z,K){const s=Math.min(1,1500/innerWidth)*tq,W=Math.round(c.clientWidth*s),Hh=Math.round(c.clientHeight*s);if(W!==w||Hh!==hh){w=c.width=W;hh=c.height=Hh;g.viewport(0,0,W,Hh)}
+g.uniform2f(U.R,W,Hh);g.uniform1f(U.T,T);g.uniform1f(U.E,E);g.uniform1f(U.Z,Z);g.uniform1f(U.K,K);g.drawArrays(g.TRIANGLES,0,3)}}})();
+const ring=$('.h-ring'),trk=$$('.h-duo .trk'),scan=$('.h-duo .scan'),echo=$$('.h-echo i'),eq=$$('.h-pan .eq i'),pan=$$('.h-pan'),rg=$('.rim.g'),rr=$('.rim.r'),T0=performance.now();let zz=0,lt=0;
+function hero(){
+  const r=H.act.getBoundingClientRect(); if(r.bottom<-50)return;
+  const now=(performance.now()-T0)/1000,dt=Math.min(.05,now-lt);if(now>2&&!RM){fr++;if(now-lt>.026)slow++;if(fr>=60){if(slow>24&&tq>.4)tq*=.7;fr=slow=0}}lt=now;
+  const T=RM?4:now,boot=RM?1:ss(now,.15,1.9),beat=RM?.35:Math.pow(1-(now*145/60%1),2.2);
+  const p=RM?0:prog(H.act),ch=ss(p,0,.4),bu=ss(p,.36,.5),out=ss(p,.82,1),m=innerWidth<961?.5:1;
+  mx+=(tx-mx)*.07;my+=(ty-my)*.07;
+  zz+=dt*(.32+(1-boot)*3.2+ch*1.9);
+  if(tun&&bu<1){tun.draw(T,beat*(.75+ch*.5),RM?1.3:zz,ch*.55);tun.c.style.opacity=(.25+boot*.75)*(1-bu)*(1-out)}else if(tun)tun.c.style.opacity=0;
+  if(tun)tun.c.style.transform=`translate(${-mx*30}px,${-my*22}px) scale(${1.04+p*.1})`;
+  H.pcb.style.opacity=ch*(1-bu)*.9;H.pcb.style.transform=`translate(${-mx*14}px,${-my*10}px) scale(${1+p*.12})`;
+  pulseLines.forEach((l,i)=>{l.style.strokeDashoffset=1-cl(ch*1.35-(i%5)*.07)});
+  H.glow.style.opacity=(.42+beat*.12+ch*.4)*boot*(1-out);H.glow.style.transform=`scale(${.62+ch*.38+beat*.02})`;
+  H.flood.style.opacity=bu*(1-out);
+  const duoT=k=>`translate(calc(-50% + ${mx*k}px),${(1-ch)*2-p*1.5}%) scale(${(1.14-boot*.14)+ch*.05+bu*.09+p*.05})`;
+  H.logo.style.transform=`translate(calc(-50% + ${-mx*26}px),${-my*16-p*2}px) scale(${1+beat*.006+ch*.03+bu*.13*m+p*.05})`;
+  H.logo.style.opacity=1-out;H.neon.style.opacity=1-bu;H.ink.style.opacity=bu;H.logo.classList.toggle('lit',bu>.25);
+  H.duo.style.transform=duoT(22);
+  H.shade.style.opacity=cl((1-boot)*.95+.06*(1-bu)+out*.9);
+  rg.style.opacity=boot*(1-bu)*(.5+beat*.5);rr.style.opacity=boot*(1-bu)*(.95-beat*.45);
+  echo.forEach((e,i)=>{const k=RM?(i+.6)/5:(now*145/60/8+i/5)%1;e.style.transform=`scale(${1+k*.62})`;e.style.opacity=boot*Math.sin(Math.min(1,k*5)*1.57)*Math.pow(1-k,1.4)*.85*(1-bu)*(1-out)});
+  H.echo.style.transform=duoT(6);
+  ring.style.opacity=boot*(.75+beat*.25)*(1-bu)*(1-out);ring.style.transform=`translate(calc(-50% + ${-mx*18}px),calc(-50% + ${-my*14}px)) scale(${.7+boot*.3+ch*.16+beat*.008})`;
+  trk.forEach((e,i)=>{const k=RM?1:ss(now,1.3+i*.25,1.9+i*.25);e.style.opacity=k*(1-ss(p,.26,.38));e.style.transform=`scale(${1.35-.35*k})`});scan.style.opacity=boot*(1-bu);
+  H.front.style.transform=`translate(${mx*70}px,${my*40-p*90}px) scale(${1.03+ch*.12+bu*.35+p*.25})`;H.front.style.opacity=boot*(1-out);
+  H.flash.style.opacity=cl(1-Math.abs(p-.43)/.06)*.26;
+  const cp=RM?1:ss(now,1.1,1.9);H.copy.style.opacity=cp*(1-ss(p,.9,1));H.hud.forEach(h=>h.style.opacity=cp*(1-ss(p,.2,.36)));
+  const po=1-ss(p,.24,.38);pan.forEach((e,i)=>{e.style.opacity=cp*po;e.style.visibility=po<.02?'hidden':'';e.style.transform=`translateX(${(i?1:-1)*((1-cp)*60+(1-po)*60)}px)`});
+  eq.forEach((e,i)=>{const v=.22+.3*Math.abs(Math.sin(T*(2.1+i*.37)+i*1.7))+beat*(i<5?.48:.2)*(1-i*.02);e.style.transform=`scaleY(${cl(v)})`});
+}
+
+/* secoes presas: uma variavel cada */
+const acts=[[$('.sh'),.08,.7,.68,.84],[$('.lv'),.05,.62,.6,.78]].map(a=>({el:a[0],a}));
+function pinned(){acts.forEach(({el,a})=>{const p=prog(el);el.style.setProperty('--k',RM?1:ss(p,a[1],a[2]).toFixed(4));el.style.setProperty('--k1',RM?1:ss(p,a[3],a[4]).toFixed(4))})}
+const sw=()=>$('.sh').style.setProperty('--w',$('.sh-title').offsetWidth+'px');
+
+/* galeria: fitas opostas, rolagem ou arraste */
+const gl=$('.gl'),gs=$('.gl .sc-stage'),sa=$('.strip.a'),sb=$('.strip.b');
+function strips(){if(RM)return;const r=gl.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;
+  const p=life(gl),A=sa.scrollWidth-innerWidth+80,B=sb.scrollWidth-innerWidth+80;
+  sa.style.transform=`translate3d(${40-A*p}px,0,0)`;sb.style.transform=`translate3d(${40-B*(1-p)}px,0,0)`}
+let dg=null;
+if(!RM){gs.addEventListener('pointerdown',e=>{if(e.button)return;dg={x:e.clientX,s:e.target.closest('.strip.b')?-1:1,id:e.pointerId};moved=0});
+  addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;const d=e.clientX-dg.x;dg.x=e.clientX;moved+=Math.abs(d);if(moved<5)return;gs.classList.add('drag');
+    const st=dg.s>0?sa:sb,k=(gl.offsetHeight+innerHeight)/(st.scrollWidth-innerWidth+80);scrollTo({top:scrollY-d*dg.s*k,behavior:'instant'})});
+  ['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{dg=null;gs.classList.remove('drag')}))}
+
+/* leque do presskit, fotos e fundo */
+const fan=$$('.pk-fan img'),pkEl=$('.pk-fan'),clip=$('.nitro .clip'),par=$$('.core .img, #booking');
+function flow(){const k=RM?1:ss(life(pkEl),.18,.55);fan.forEach((im,i)=>{const o=i-(fan.length-1)/2;im.style.transform=`translate(calc(-50% + ${o*k*52}%),calc(-50% + ${Math.abs(o)*k*5}%)) rotate(${o*k*8}deg)`});
+  clip.style.setProperty('--w1',RM?1:ss(life(clip),.05,.42).toFixed(4)); par.forEach(e=>e.style.setProperty('--y',RM?.5:life(e).toFixed(4)));
+  const lim=innerHeight*.72;words.forEach(w=>{const r=w.getBoundingClientRect();w.classList.toggle('on',RM||r.top+r.left/innerWidth*r.height<lim)})}
+
+/* o trilho do sinal, medido a partir da posicao real das secoes */
+const sig=$('#sig'),page=$('#page');let P=null,tbl=[],tot=0,cur=0,nodes=[],goY=0,bkY=0;
+function route(){
+  const W=page.clientWidth,Hh=page.offsetHeight,o=page.getBoundingClientRect().top,mob=W<961;
+  const xl=mob?17:Math.max(28,W*.022),xr=mob?17:W-xl,J=mob?0:26;
+  sig.setAttribute('height',Hh);sig.setAttribute('viewBox',`0 0 ${W} ${Hh}`);sig.style.height=Hh+'px';
+  const h=$('#top'),y0=h.offsetHeight-innerHeight*.02,heads=$$('.sec-head'),gr=$('#pkgo').getBoundingClientRect();
+  goY=gr.top-o;bkY=$('#go').getBoundingClientRect().top-o; let pts=[[W/2,y0-innerHeight*.12],[W/2,y0+30]],x=W/2,side=0,br='';nodes=[];
+  heads.forEach((sh,i)=>{const act=sh.closest('.act'),id=sh.querySelector('.idx').getBoundingClientRect(),bus=sh.querySelector('.bus').getBoundingClientRect();
+    // em secao presa, o cabecalho fica parado na tela: usa a posicao dele no inicio da secao
+    let y; if(act){const st=act.querySelector('.sc-stage').getBoundingClientRect();y=act.getBoundingClientRect().top-o+(id.top-st.top)+id.height/2}else y=id.top-o+id.height/2;
+    const nx=i%2&&!mob?xr:xl; const yc=(act||sh.closest('section')).getBoundingClientRect().top-o+(i?-10:46);
+    if(Math.abs(nx-x)>2){const d=Math.sign(nx-x);pts.push([x,yc-J],[x+d*J,yc],[nx-d*J,yc],[nx,yc+J]);x=nx}
+    pts.push([x,y]); const right=nx===xr&&!mob; sh.classList.toggle('fr',right);
+    const ex=right?bus.right:id.left; br+=act?`<g class="n"><circle class="nd" cx="${x}" cy="${y}" r="7"/></g>`:`<g class="n"><path class="br" d="M${x} ${y}H${ex}"/><circle class="nd" cx="${x}" cy="${y}" r="7"/></g>`;
+    nodes.push({y,sh})});
+  const gx=gr.left+gr.width/2,gy=goY-24,g2=gy-10; pts.push([x,g2-J],[x+Math.sign(gx-x)*J,g2],[gx-Math.sign(gx-x)*14,g2],[gx,goY]);
+  const d='M'+pts.map(p=>p.map(v=>Math.round(v*10)/10).join(' ')).join('L');
+  sig.innerHTML=`<path class="base" d="${d}"/><path class="halo" d="${d}"/><path class="lit" d="${d}"/><path class="tail" d="${d}"/>${br}<circle class="head2" r="15"/><circle class="head" r="5"/>`;
+  const gsn=sig.querySelectorAll('.n');nodes.forEach((n,i)=>n.g=gsn[i]);
+  P={b:sig.querySelector('.base'),h:sig.querySelector('.halo'),l:sig.querySelector('.lit'),t:sig.querySelector('.tail'),c:sig.querySelector('.head'),c2:sig.querySelector('.head2')};
+  tbl=[];let len=0;pts.forEach((p,i)=>{if(i)len+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);tbl.push([p[1],len])});tot=P.b.getTotalLength();cur=Math.min(cur,tot);paint(true)}
+function lenAt(y){if(y<=tbl[0][0])return 0;let r=0;for(let i=1;i<tbl.length;i++){const a=tbl[i-1],b=tbl[i];if(y>=b[0]){r=b[1];continue}if(y>a[0])r=a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0]);break}return r}
+let last=-1;
+function paint(f){if(!P)return;const max=document.documentElement.scrollHeight-innerHeight,end=cl((scrollY-(max-innerHeight*.5))/(innerHeight*.45));
+  const y=scrollY+innerHeight*(.62+end*.38),t=RM?tot:(scrollY>max-8?tot:lenAt(y)); cur+=(t-cur)*(RM||f?1:.13); if(Math.abs(t-cur)<.5)cur=t;
+  if(cur===last&&!f)return;last=cur;
+  const D=`${cur} ${tot+10}`;P.h.style.strokeDasharray=P.l.style.strokeDasharray=D;const tl=Math.min(150,cur);P.t.style.strokeDasharray=`0 ${cur-tl} ${tl} ${tot+10}`;
+  const q=P.b.getPointAtLength(cur);[P.c,P.c2].forEach(c=>{c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.style.opacity=cur>0&&!RM?'':0});
+  nodes.forEach(n=>{const on=q.y>=n.y-2;n.g.classList.toggle('on',on);n.sh.classList.toggle('lit',on)});$('#go').classList.toggle('live',q.y>=bkY-innerHeight*.36);$('#pkgo').classList.toggle('live',cur>tot-6)}
+
+/* menu acompanha a secao atual */
+const navA=$$('nav ul a').map(a=>[a,document.querySelector(a.getAttribute('href'))]);
+function navOn(){let c=null;navA.forEach(([a,s])=>{if(s&&s.getBoundingClientRect().top<innerHeight*.45)c=a});navA.forEach(([a])=>a.classList.toggle('on',a===c))}
+
+ScrollCraft.mount(document.body);
+let rt;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{sw();route()},120)};
+new ResizeObserver(re).observe(page);addEventListener('load',re);document.fonts&&document.fonts.ready.then(re);sw();route();
+let sy=-1,ih=0;(function loop(){hero();paint();if(scrollY!==sy||innerHeight!==ih){sy=scrollY;ih=innerHeight;pinned();strips();flow();navOn()}requestAnimationFrame(loop)})();
+addEventListener('load',()=>{sy=-1});
+})();
 </script>
 </body>
 </html>
