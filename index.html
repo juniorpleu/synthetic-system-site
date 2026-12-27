@@ -753,7 +753,7 @@ footer{font-size:13px;letter-spacing:.06em;background:var(--bg)}
     <div class="stat chip rv"><div class="n" data-count="15">0</div><div class="l">mil seguidores</div></div>
     <div class="stat chip rv"><div class="n" data-count="30" data-suffix="+">0</div><div class="l">faixas lançadas</div></div>
     <div class="stat chip rv"><div class="n" data-count="2012" data-plain="1">0</div><div class="l">online desde</div></div>
-    <div class="stat chip rv"><div class="n" data-count="145">0</div><div class="l">BPM</div></div>
+    <div class="stat chip rv"><div class="n" data-count="3.1" data-dec="1">0</div><div class="l">milhões de streams</div></div>
     </div>
   </div>
 </section>
@@ -979,9 +979,9 @@ let pi=0,ci=0,del=false; const tEl=document.getElementById('typed');
 
 /* ---------- reveal + counters ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
-  e.target.querySelectorAll('[data-count]').forEach(n=>{const end=+n.dataset.count,suf=n.dataset.suffix||'',plain=n.dataset.plain;
+  e.target.querySelectorAll('[data-count]').forEach(n=>{const end=+n.dataset.count,suf=n.dataset.suffix||'',plain=n.dataset.plain,dec=+n.dataset.dec||0;
     const start=plain?end-8:0;let s=null;const step=ts=>{if(!s)s=ts;const k=Math.min((ts-s)/1400,1);
-      n.textContent=Math.round(start+(end-start)*(1-Math.pow(1-k,3)))+suf; if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+      n.textContent=(start+(end-start)*(1-Math.pow(1-k,3))).toFixed(dec).replace('.',',')+suf; if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
   io.unobserve(e.target)}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
